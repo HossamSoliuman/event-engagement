@@ -75,6 +75,9 @@
         @if($event->module_survey)
         <a href="{{ route('moderator.survey.index', $event) }}" class="btn btn-secondary">Fan Survey</a>
         @endif
+        @if($event->module_cartoon)
+        <a href="{{ route('moderator.cartoon.index', $event) }}" class="btn btn-secondary">AI Cartoon</a>
+        @endif
     </div>
 </div>
 

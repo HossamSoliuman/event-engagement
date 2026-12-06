@@ -251,6 +251,12 @@
         </a>
         @endif
 
+        @if($event->module_cartoon)
+        <a href="{{ route('moderator.cartoon.index', $event) }}" class="nav-item {{ request()->routeIs('moderator.cartoon*') ? 'active' : '' }}">
+            <i class="ni-icon"><i data-lucide="sparkles" class="lucide-icon"></i></i> AI Cartoon
+        </a>
+        @endif
+
         <a href="{{ route('moderator.statistics.index', $event) }}" class="nav-item {{ request()->routeIs('moderator.statistics*') ? 'active' : '' }}">
             <i class="ni-icon"><i data-lucide="bar-chart-3" class="lucide-icon"></i></i> Statistics
         </a>

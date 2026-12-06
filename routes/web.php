@@ -29,6 +29,7 @@ use App\Http\Controllers\Guest\MembershipController;
 use App\Http\Controllers\Guest\QuizController as GuestQuizController;
 use App\Http\Controllers\Guest\SurveyController as GuestSurveyController;
 use App\Http\Controllers\Guest\VoteController;
+use App\Http\Controllers\Moderator\CartoonController as ModeratorCartoonController;
 use App\Http\Controllers\Moderator\DashboardController as ModeratorDashboardController;
 use App\Http\Controllers\Moderator\FanClashController as ModeratorFanClashController;
 use App\Http\Controllers\Moderator\FotoModerationController as ModeratorFotoController;
@@ -326,6 +327,11 @@ Route::prefix('moderator')->name('moderator.')->middleware(['auth', 'event.moder
     Route::delete('{event}/fanclash/matchups/{fanClashMatchup}', [ModeratorFanClashController::class, 'destroyMatchup'])->scopeBindings()->name('fanclash.matchups.destroy');
     Route::delete('{event}/fanclash/rounds/{fanClashRound}', [ModeratorFanClashController::class, 'destroyRound'])->scopeBindings()->name('fanclash.rounds.destroy');
     Route::get('{event}/fanclash/export', [ModeratorFanClashController::class, 'export'])->name('fanclash.export');
+
+    Route::get('{event}/cartoon', [ModeratorCartoonController::class, 'index'])->name('cartoon.index');
+    Route::get('{event}/cartoon/status', [ModeratorCartoonController::class, 'status'])->name('cartoon.status');
+    Route::post('{event}/cartoon/cartoons/{cartoon}/retry', [ModeratorCartoonController::class, 'retry'])->scopeBindings()->name('cartoon.retry');
+    Route::get('{event}/cartoon/cartoons/{cartoon}/download', [ModeratorCartoonController::class, 'download'])->scopeBindings()->name('cartoon.download');
 
     Route::get('{event}/survey', [ModeratorSurveyController::class, 'index'])->name('survey.index');
     Route::post('{event}/survey/questions', [ModeratorSurveyController::class, 'storeQuestion'])->name('survey.questions.store');
