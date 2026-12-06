@@ -177,8 +177,6 @@ class CartoonSponsor extends Model
                 'card_color' => $cardColor,
                 'brand_color' => $this->brand_color ?: self::brandColorOf($logo, $cardColor),
             ])->save();
-
-            $logo->destroy();
         } finally {
             $this->discardStagedMediaFiles();
         }
@@ -189,15 +187,15 @@ class CartoonSponsor extends Model
     }
 
     /**
-     * Reads a logo file and returns it trimmed and flattened, with the colour of
-     * the card it sits on. Shared with the frame, which treats the event logo
-     * the same way when there is no sponsor.
+     * Reads a logo (a local path or the file's contents) and returns it trimmed
+     * and flattened, with the colour of the card it sits on. Shared with the
+     * frame, which treats the event logo the same way when there is no sponsor.
      *
      * @return array{image: InterventionImage, card_color: string}
      */
-    public static function prepareLogo(string $localPath): array
+    public static function prepareLogo(string $source): array
     {
-        $logo = Image::make($localPath);
+        $logo = Image::make($source);
         $core = $logo->getCore();
 
         if (! imageistruecolor($core)) {
@@ -212,8 +210,8 @@ class CartoonSponsor extends Model
             $logo = Image::canvas($logo->width(), $logo->height(), '#ffffff')->insert($logo);
             $cardColor = '#ffffff';
         } else {
-            $cardColor = sprintf('#%02x%02x%02x', $corner[0], $corner[1], $corner[2]);
             $logo->trim('top-left', null, 12);
+            $cardColor = self::solidEdgeColor($logo) ?? sprintf('#%02x%02x%02x', $corner[0], $corner[1], $corner[2]);
         }
 
         $logo->resize(self::PROCESSED_LOGO_EDGE, self::PROCESSED_LOGO_EDGE, function ($constraint) {
@@ -229,6 +227,27 @@ class CartoonSponsor extends Model
         }
 
         return ['image' => $logo, 'card_color' => $cardColor];
+    }
+
+    /**
+     * The colour of a solid band the logo sits in once its border is trimmed
+     * (a logo on a yellow box inside a white file): all four corners agree.
+     * Null when they don't, so the logo keeps the file's border colour.
+     */
+    private static function solidEdgeColor(InterventionImage $logo): ?string
+    {
+        $inset = max(4, (int) round(min($logo->width(), $logo->height()) * 0.03));
+        $corners = collect([
+            [$inset, $inset],
+            [$logo->width() - 1 - $inset, $inset],
+            [$inset, $logo->height() - 1 - $inset],
+            [$logo->width() - 1 - $inset, $logo->height() - 1 - $inset],
+        ])->map(fn (array $point) => $logo->pickColor($point[0], $point[1], 'array'));
+
+        $first = $corners->first();
+        $agree = $corners->every(fn (array $color) => abs($color[0] - $first[0]) + abs($color[1] - $first[1]) + abs($color[2] - $first[2]) < 30);
+
+        return $agree ? sprintf('#%02x%02x%02x', $first[0], $first[1], $first[2]) : null;
     }
 
     /**
@@ -272,7 +291,7 @@ class CartoonSponsor extends Model
     /**
      * The colour the frame takes from this logo. A logo on a coloured card is
      * that colour; otherwise the most common colour that is not the card,
-     * favouring saturated colours over grey text.
+     * favouring saturated and darker colours, which carry a white logo card.
      */
     private static function brandColorOf(InterventionImage $logo, string $cardColor): string
     {
@@ -298,17 +317,16 @@ class CartoonSponsor extends Model
                 }
 
                 $saturation = (max($red, $green, $blue) - min($red, $green, $blue)) / 255;
+                $luminance = (0.299 * $red + 0.587 * $green + 0.114 * $blue) / 255;
                 $key = ($red >> 5).'-'.($green >> 5).'-'.($blue >> 5);
                 $buckets[$key] ??= ['score' => 0, 'red' => 0, 'green' => 0, 'blue' => 0, 'count' => 0];
-                $buckets[$key]['score'] += 0.35 + $saturation;
+                $buckets[$key]['score'] += (0.35 + $saturation) * (1.3 - $luminance);
                 $buckets[$key]['red'] += $red;
                 $buckets[$key]['green'] += $green;
                 $buckets[$key]['blue'] += $blue;
                 $buckets[$key]['count']++;
             }
         }
-
-        $sample->destroy();
 
         if ($buckets === []) {
             return '#1f2937';
