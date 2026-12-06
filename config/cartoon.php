@@ -43,6 +43,12 @@ return [
     /** Generate right after the guest's request instead of on the scheduler (hosts without cron). */
     'run_after_response' => (bool) env('CARTOON_RUN_AFTER_RESPONSE', false),
 
+    /** Days after an event ends before guest selfies and raw AI images are deleted; framed cartoons stay. */
+    'retention_days' => (int) env('CARTOON_RETENTION_DAYS', 7),
+
+    /** USD per million output tokens, for the spend estimate in the admin. Empty shows tokens only. */
+    'output_token_price' => env('CARTOON_OUTPUT_TOKEN_PRICE'),
+
     'sports' => [
         'alpine' => 'Alpine ski racing',
         'biathlon' => 'Biathlon',

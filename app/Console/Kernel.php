@@ -15,6 +15,7 @@ class Kernel extends ConsoleKernel
     protected function schedule(Schedule $schedule)
     {
         $schedule->command('cartoons:generate')->everyMinute()->runInBackground();
+        $schedule->command('cartoons:prune')->dailyAt('04:00');
     }
 
     /**

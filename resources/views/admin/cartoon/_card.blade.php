@@ -55,7 +55,7 @@
                 <button class="btn btn-ghost btn-sm" title="Apply the current frame" aria-label="Apply the current frame"><i data-lucide="frame" class="lucide-icon"></i></button>
             </form>
         @endif
-        @if (in_array('retry', $actions, true))
+        @if (in_array('retry', $actions, true) && $cartoon->photo_path)
             <form method="POST" action="{{ $ctRoute('retry') }}" data-when="failed">
                 @csrf
                 <button class="btn btn-ghost btn-sm" title="Try again" aria-label="Try again"><i data-lucide="rotate-ccw" class="lucide-icon"></i> Retry</button>

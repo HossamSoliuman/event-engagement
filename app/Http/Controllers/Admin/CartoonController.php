@@ -186,6 +186,10 @@ class CartoonController extends Controller
             return back()->with('error', 'Only failed cartoons can be tried again.');
         }
 
+        if (! $cartoon->photo_path) {
+            return back()->with('error', 'The photo of this cartoon was already deleted after the event.');
+        }
+
         $cartoon->retry();
 
         return back()->with('success', 'Cartoon is back in line.')->withFragment($this->cardAnchor($cartoon));
