@@ -9,6 +9,7 @@
         'quiz' => ['Quiz to Win', 'brain'],
         'fanclash' => ['Fan Clash', 'swords'],
         'survey' => ['Fan Survey', 'clipboard-list'],
+        'cartoon' => ['AI Cartoon', 'sparkles'],
     ];
     $ldOrder = \App\Models\Event::completeLandingModuleOrder(old('landing_module_order', $event->landing_module_order ?? null));
 @endphp

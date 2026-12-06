@@ -85,7 +85,7 @@
                 <h3>Module Controls</h3>
             </div>
             <div class="card-body" style="padding:0">
-                @foreach ([['fotobomb', '<i data-lucide="camera" class="lucide-icon"></i>', 'Foto Bomb', 'Let guests upload photos for vidiwall'], ['lottery', '<i data-lucide="ticket" class="lucide-icon"></i>', 'Lottery', 'Guests enter the prize draw'], ['voting', '<i data-lucide="trophy" class="lucide-icon"></i>', 'Athlete Vote', 'Vote for athlete of the day'], ['membership', '<i data-lucide="star" class="lucide-icon"></i>', 'Membership', 'Guest community sign-ups'], ['quiz', '<i data-lucide="help-circle" class="lucide-icon"></i>', 'Quiz to Win', 'Fastest correct answer wins'], ['fanclash', '<i data-lucide="swords" class="lucide-icon"></i>', 'Fan Clash', 'Live tug-of-war tap battle'], ['survey', '<i data-lucide="clipboard-list" class="lucide-icon"></i>', 'Fan Survey', 'Questions fans answer on their phone']] as [$key, $ico, $label, $desc])
+                @foreach ([['fotobomb', '<i data-lucide="camera" class="lucide-icon"></i>', 'Foto Bomb', 'Let guests upload photos for vidiwall'], ['lottery', '<i data-lucide="ticket" class="lucide-icon"></i>', 'Lottery', 'Guests enter the prize draw'], ['voting', '<i data-lucide="trophy" class="lucide-icon"></i>', 'Athlete Vote', 'Vote for athlete of the day'], ['membership', '<i data-lucide="star" class="lucide-icon"></i>', 'Membership', 'Guest community sign-ups'], ['quiz', '<i data-lucide="help-circle" class="lucide-icon"></i>', 'Quiz to Win', 'Fastest correct answer wins'], ['fanclash', '<i data-lucide="swords" class="lucide-icon"></i>', 'Fan Clash', 'Live tug-of-war tap battle'], ['survey', '<i data-lucide="clipboard-list" class="lucide-icon"></i>', 'Fan Survey', 'Questions fans answer on their phone'], ['cartoon', '<i data-lucide="sparkles" class="lucide-icon"></i>', 'AI Cartoon', 'Guests turn a selfie into a sponsor cartoon']] as [$key, $ico, $label, $desc])
                     <div
                         style="display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--border)">
                         <div>
@@ -210,6 +210,7 @@
         <a href="{{ route('admin.quiz.index', $event) }}" class="btn btn-secondary">Quiz to Win</a>
         <a href="{{ route('admin.fanclash.index', $event) }}" class="btn btn-secondary">Fan Clash</a>
         <a href="{{ route('admin.survey.index', $event) }}" class="btn btn-secondary">Fan Survey</a>
+        <a href="{{ route('admin.cartoon.index', $event) }}" class="btn btn-secondary">AI Cartoon</a>
         <a href="{{ route('admin.events.moderators', $event) }}" class="btn btn-outline">Moderators</a>
     </div>
 

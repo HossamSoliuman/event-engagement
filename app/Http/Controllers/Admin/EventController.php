@@ -142,7 +142,7 @@ class EventController extends Controller
 
     public function toggleModule(Request $request, Event $event)
     {
-        $module = $request->validate(['module' => 'required|in:fotobomb,lottery,voting,membership,quiz,fanclash,survey'])['module'];
+        $module = $request->validate(['module' => 'required|in:fotobomb,lottery,voting,membership,quiz,fanclash,survey,cartoon'])['module'];
         $field = "module_{$module}";
         $event->update([$field => ! $event->$field]);
         ActivityLog::record('event.module_toggled', ['module' => $module, 'enabled' => $event->fresh()->$field], $event->id);
@@ -231,6 +231,7 @@ class EventController extends Controller
             'quiz_title' => 'nullable|string|max:100',
             'fanclash_title' => 'nullable|string|max:100',
             'survey_title' => 'nullable|string|max:100',
+            'cartoon_title' => 'nullable|string|max:100',
             'fotobomb_desc' => 'nullable|string|max:255',
             'lottery_desc' => 'nullable|string|max:255',
             'voting_desc' => 'nullable|string|max:255',
@@ -240,6 +241,7 @@ class EventController extends Controller
             'fanclash_bg_color' => 'nullable|string|regex:'.self::HEX_COLOR,
             'fanclash_accent_color' => 'nullable|string|regex:'.self::HEX_COLOR,
             'survey_desc' => 'nullable|string|max:255',
+            'cartoon_desc' => 'nullable|string|max:255',
             'vidiwall_overlay_text' => 'nullable|string|max:255',
             'vidiwall_photo_seconds' => 'sometimes|required|integer|min:1|max:60',
             'landing_style' => 'nullable|in:classic,clean',
@@ -279,6 +281,7 @@ class EventController extends Controller
             'tile_quiz_image' => 'nullable|image|max:3072',
             'tile_fanclash_image' => 'nullable|image|max:3072',
             'tile_survey_image' => 'nullable|image|max:3072',
+            'tile_cartoon_image' => 'nullable|image|max:3072',
         ], [
             'slug.required' => 'The event link cannot be empty.',
             'slug.unique' => 'Another event already uses this link.',

@@ -1211,6 +1211,12 @@
                         <i class="ni-icon"><i data-lucide="clipboard-list" class="lucide-icon"></i></i> Fan Survey
                     </a>
                 @endif
+                @if ($activeEvent->module_cartoon)
+                    <a href="{{ route('admin.cartoon.index', $activeEvent) }}"
+                        class="nav-item {{ request()->routeIs('admin.cartoon*') ? 'active' : '' }}">
+                        <i class="ni-icon"><i data-lucide="sparkles" class="lucide-icon"></i></i> AI Cartoon
+                    </a>
+                @endif
                 <a href="{{ route('admin.statistics.index', $activeEvent) }}"
                     class="nav-item {{ request()->routeIs('admin.statistics*') ? 'active' : '' }}">
                     <i class="ni-icon"><i data-lucide="bar-chart-3" class="lucide-icon"></i></i> Statistics
