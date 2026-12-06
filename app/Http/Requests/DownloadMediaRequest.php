@@ -25,6 +25,7 @@ class DownloadMediaRequest extends FormRequest
             'media_type' => ['required', Rule::in(['all', 'photo', 'video'])],
             'status' => ['required', Rule::in(['all', 'pending', 'approved', 'rejected'])],
             'include_manifest' => ['nullable', 'boolean'],
+            'include_cartoons' => ['nullable', 'boolean'],
         ];
     }
 

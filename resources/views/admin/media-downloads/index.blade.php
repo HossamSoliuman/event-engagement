@@ -132,6 +132,11 @@
                     <span class="manifest-box"><i data-lucide="file-spreadsheet" class="lucide-icon"></i></span>
                     <span><strong>Include manifest.csv</strong><small>Uploader, event, status, and file details</small></span>
                 </label>
+                <label class="manifest-toggle">
+                    <input type="checkbox" name="include_cartoons" value="1" @checked(old('include_cartoons'))>
+                    <span class="manifest-box"><i data-lucide="sparkles" class="lucide-icon"></i></span>
+                    <span><strong>Include AI cartoons</strong><small>Finished guest cartoons, in their own folder</small></span>
+                </label>
             </div>
 
             <div class="archive-summary">

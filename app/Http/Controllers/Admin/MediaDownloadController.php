@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\DownloadMediaRequest;
 use App\Models\ActivityLog;
+use App\Models\Cartoon;
 use App\Models\Event;
 use App\Models\FotoUpload;
 use App\Traits\StagesMediaFiles;
@@ -62,8 +63,9 @@ class MediaDownloadController extends Controller
     {
         $filters = $request->validated();
         $query = $this->filteredUploadsQuery($filters);
+        $cartoons = $request->boolean('include_cartoons') ? $this->finishedCartoonsQuery($filters) : null;
 
-        if (! (clone $query)->exists()) {
+        if (! (clone $query)->exists() && ! $cartoons?->exists()) {
             return back()
                 ->withInput()
                 ->with('error', 'No uploaded media matches those filters.');
@@ -134,6 +136,36 @@ class MediaDownloadController extends Controller
                 }
             });
 
+        $cartoons?->with('event:id,name,slug')
+            ->lazyById(200)
+            ->each(function (Cartoon $cartoon) use ($addFile, $manifest, &$filesAdded): void {
+                $source = $cartoon->framed_path ?: $cartoon->raw_path;
+                $localPath = $source ? $this->stageMediaFile($source) : null;
+
+                if ($localPath === null) {
+                    return;
+                }
+
+                $archivePath = $this->cartoonArchivePath($cartoon);
+                $addFile($localPath, $archivePath);
+                $filesAdded++;
+
+                if (is_resource($manifest)) {
+                    fputcsv($manifest, [
+                        $this->safeCsvValue($archivePath),
+                        $this->safeCsvValue($cartoon->event?->name),
+                        'cartoon',
+                        $cartoon->downloadName(),
+                        '',
+                        '',
+                        $cartoon->status,
+                        $cartoon->created_at?->toIso8601String(),
+                        '',
+                        'image/jpeg',
+                    ]);
+                }
+            });
+
         if (is_resource($manifest)) {
             fclose($manifest);
             $addFile($manifestPath, 'manifest.csv');
@@ -156,6 +188,7 @@ class MediaDownloadController extends Controller
             'event_id' => $filters['event_id'] ?? null,
             'media_type' => $filters['media_type'],
             'status' => $filters['status'],
+            'cartoons' => $request->boolean('include_cartoons'),
             'files' => $filesAdded,
         ], isset($filters['event_id']) ? (int) $filters['event_id'] : null);
 
@@ -183,6 +216,28 @@ class MediaDownloadController extends Controller
                 fn (Builder $query) => $query->where('status', $filters['status'])
             ))
             ->orderBy('id');
+    }
+
+    /**
+     * Finished guest cartoons in the chosen event (or all events), oldest first.
+     * The moderation and media type filters are for uploads and don't apply.
+     *
+     * @param  array<string, mixed>  $filters
+     */
+    private function finishedCartoonsQuery(array $filters): Builder
+    {
+        return Cartoon::query()
+            ->guest()
+            ->where('status', Cartoon::STATUS_DONE)
+            ->when($filters['event_id'] ?? null, fn (Builder $query, mixed $eventId) => $query->where('event_id', $eventId))
+            ->orderBy('id');
+    }
+
+    private function cartoonArchivePath(Cartoon $cartoon): string
+    {
+        $eventFolder = Str::slug($cartoon->event?->slug ?: $cartoon->event?->name ?: 'event-'.$cartoon->event_id);
+
+        return $eventFolder.'/cartoons/'.str_pad((string) $cartoon->id, 6, '0', STR_PAD_LEFT).'-'.$cartoon->downloadName();
     }
 
     /**
