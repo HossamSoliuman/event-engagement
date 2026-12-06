@@ -55,7 +55,7 @@ class LandingModuleOrderTest extends TestCase
 
         $this->assertSame(['membership', 'fotobomb', 'voting', 'lottery'], $this->cardOrder($this->get("/e/{$event->slug}")));
         $this->assertSame(
-            ['quiz', 'membership', 'fotobomb', 'voting', 'lottery', 'fanclash', 'survey'],
+            ['quiz', 'membership', 'fotobomb', 'voting', 'lottery', 'fanclash', 'survey', 'cartoon'],
             $event->landingModuleOrder(),
         );
     }
@@ -84,7 +84,7 @@ class LandingModuleOrderTest extends TestCase
 
         $event = Event::query()->where('name', 'Order Cup')->firstOrFail();
 
-        $this->assertSame(['voting', 'fotobomb', 'lottery', 'membership', 'quiz', 'fanclash', 'survey'], $event->landingModuleOrder());
+        $this->assertSame(['voting', 'fotobomb', 'lottery', 'membership', 'quiz', 'fanclash', 'survey', 'cartoon'], $event->landingModuleOrder());
     }
 
     public function test_saving_without_the_module_order_keeps_the_saved_one(): void
@@ -125,7 +125,7 @@ class LandingModuleOrderTest extends TestCase
         $response = $this->actingAs($this->admin)->get(route('admin.events.edit', $event))->assertOk();
 
         preg_match_all('/name="landing_module_order\[\]" value="(\w+)"/', $response->getContent(), $matches);
-        $this->assertSame(['quiz', 'lottery', 'fotobomb', 'voting', 'membership', 'fanclash', 'survey'], $matches[1]);
+        $this->assertSame(['quiz', 'lottery', 'fotobomb', 'voting', 'membership', 'fanclash', 'survey', 'cartoon'], $matches[1]);
     }
 
     public function test_the_create_form_lists_every_module_in_the_default_order(): void
