@@ -62,6 +62,7 @@ class CartoonController extends Controller
             'galleryFilter' => $filter,
             'statusCounts' => $this->statusCounts($event),
             'sponsorCounts' => $this->sponsorCounts($event),
+            'spend' => $this->spend($event),
             'hasApiKey' => filled(config('services.openai.key')),
             'cartoonActions' => $this->cartoonActions(),
             'routePrefix' => $this->routePrefix(),
@@ -310,6 +311,34 @@ class CartoonController extends Controller
         return $main->keys()->merge($co->keys())->unique()->mapWithKeys(fn (mixed $id) => [
             (int) $id => ['main' => (int) $main->get($id, 0), 'co' => (int) $co->get($id, 0)],
         ])->all();
+    }
+
+    /**
+     * What the event's cartoons cost in image tokens, guests and tests apart,
+     * with a dollar estimate when a token price is configured.
+     *
+     * @return array{guest_tokens: int, test_tokens: int, images: int, cost: float|null}
+     */
+    protected function spend(Event $event): array
+    {
+        $totals = $event->cartoons()
+            ->whereNotNull('output_tokens')
+            ->selectRaw('is_test, COUNT(*) as images, COALESCE(SUM(output_tokens), 0) as tokens')
+            ->groupBy('is_test')
+            ->toBase()
+            ->get()
+            ->keyBy(fn (object $row) => (int) $row->is_test);
+
+        $guestTokens = (int) ($totals->get(0)->tokens ?? 0);
+        $testTokens = (int) ($totals->get(1)->tokens ?? 0);
+        $price = config('cartoon.output_token_price');
+
+        return [
+            'guest_tokens' => $guestTokens,
+            'test_tokens' => $testTokens,
+            'images' => (int) $totals->sum('images'),
+            'cost' => is_numeric($price) ? round(($guestTokens + $testTokens) / 1_000_000 * (float) $price, 2) : null,
+        ];
     }
 
     private function processSponsorLogo(CartoonSponsor $sponsor, ?string $localPath): bool
