@@ -30,7 +30,7 @@
             .ct-wait-bar span { display: block; height: 100%; width: 35%; border-radius: 2px; background: #a855f7; animation: ctSlide 1.4s ease-in-out infinite; }
             @keyframes ctSlide { from { transform: translateX(-100%); } to { transform: translateX(290%); } }
             .ct-note { color: var(--muted); font-size: 12.5px; line-height: 1.55; margin-top: 14px; }
-            .ct-result-img { width: 100%; border-radius: 16px; display: block; box-shadow: 0 18px 40px rgba(0, 0, 0, .45); margin-bottom: 16px; }
+            .ct-result-img { width: 100%; max-width: 460px; border-radius: 16px; display: block; box-shadow: 0 18px 40px rgba(0, 0, 0, .45); margin: 0 auto 16px; }
             .ct-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
             .ct-actions .btn-main { text-decoration: none; }
             .ct-secondary { width: 100%; background: rgba(255, 255, 255, .08); color: var(--text); border: 1px solid var(--border); border-radius: 12px; padding: 14px; font-size: 15px; font-weight: 700; font-family: 'Syne', sans-serif; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }

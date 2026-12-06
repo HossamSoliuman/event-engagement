@@ -16,7 +16,6 @@
                 <img src="{{ $cartoon->thumbnail_url }}" alt="Cartoon {{ $cartoon->id }}" loading="lazy" data-ct-thumb>
             </a>
         @else
-            <img src="" alt="Cartoon {{ $cartoon->id }}" data-ct-thumb hidden>
             <div class="ct-card-state">
                 <span data-when="waiting"><i data-lucide="loader-circle" class="lucide-icon ct-spin"></i></span>
                 <span data-when="failed"><i data-lucide="triangle-alert" class="lucide-icon"></i></span>
