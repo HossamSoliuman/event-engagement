@@ -7,8 +7,12 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Intervention\Image\Facades\Image;
 
 /**
  * One guest selfie (or admin test photo) turned into a sponsor-branded cartoon.
@@ -32,6 +36,9 @@ class Cartoon extends Model
 
     /** What a guest reads when OpenAI refuses a photo. */
     public const REFUSED_MESSAGE = 'This photo could not be turned into a cartoon. Please try another photo.';
+
+    /** Longest edge a stored photo keeps; the image model never needs more. */
+    private const PHOTO_EDGE = 1536;
 
     protected $fillable = [
         'event_id',
@@ -66,6 +73,91 @@ class Cartoon extends Model
         'claimed_at' => 'datetime',
         'finished_at' => 'datetime',
     ];
+
+    protected static function booted(): void
+    {
+        static::deleting(fn (Cartoon $cartoon) => Storage::disk('media')->delete($cartoon->mediaPaths()->all()));
+    }
+
+    /**
+     * Stores the photo, assigns the look and puts the new cartoon in line for
+     * the generator. On hosts without a scheduler the generator runs right
+     * after the response instead.
+     *
+     * @param  array<string, mixed>  $attributes  who it is for (visitor, session) or that it is a test
+     * @param  array{main_sponsor_id?: int|null, placement?: string|null, style?: string|null, scene?: string|null}  $choice
+     */
+    public static function start(Event $event, UploadedFile $photo, array $attributes = [], array $choice = []): self
+    {
+        $cartoon = $event->cartoons()->create([
+            ...self::assignLook($event, $choice),
+            ...$attributes,
+            'photo_path' => self::storePhoto($event, $photo),
+            'status' => self::STATUS_PENDING,
+        ]);
+
+        if (config('cartoon.run_after_response')) {
+            dispatch(fn () => Artisan::call('cartoons:generate'))->afterResponse();
+        }
+
+        return $cartoon;
+    }
+
+    /**
+     * Stores a photo upright, at most PHOTO_EDGE pixels on its long edge, as JPEG.
+     */
+    public static function storePhoto(Event $event, UploadedFile $file): string
+    {
+        $image = Image::make($file->getRealPath());
+
+        if (function_exists('exif_read_data')) {
+            try {
+                $image->orientate();
+            } catch (\Throwable) {
+            }
+        }
+
+        $image->resize(self::PHOTO_EDGE, self::PHOTO_EDGE, function ($constraint) {
+            $constraint->aspectRatio();
+            $constraint->upsize();
+        });
+
+        $path = "cartoons/event-{$event->id}/photo-".Str::uuid().'.jpg';
+        Storage::disk('media')->put($path, (string) $image->encode('jpg', 90));
+
+        return $path;
+    }
+
+    /**
+     * Puts a failed cartoon back in line for a fresh pair of attempts.
+     */
+    public function retry(): void
+    {
+        $this->forceFill([
+            'status' => self::STATUS_PENDING,
+            'attempts' => 0,
+            'error' => null,
+            'claimed_at' => null,
+            'finished_at' => null,
+        ])->save();
+    }
+
+    /**
+     * How many cartoons the generator makes before this one: 0 once it is
+     * being made. Admin tests go first.
+     */
+    public function positionInLine(): int
+    {
+        if (! $this->isPending()) {
+            return 0;
+        }
+
+        return static::query()
+            ->where('status', self::STATUS_PENDING)
+            ->where(fn (Builder $query) => $query->where('is_test', true)->orWhere('id', '<', $this->id))
+            ->whereKeyNot($this->id)
+            ->count();
+    }
 
     public function event(): BelongsTo
     {

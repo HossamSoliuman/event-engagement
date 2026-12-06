@@ -68,6 +68,11 @@ class CartoonSponsor extends Model
         'sort_order' => 'integer',
     ];
 
+    protected static function booted(): void
+    {
+        static::deleting(fn (CartoonSponsor $sponsor) => Storage::disk('media')->delete($sponsor->mediaPaths()->all()));
+    }
+
     public function event(): BelongsTo
     {
         return $this->belongsTo(Event::class);
