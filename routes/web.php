@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\CartoonController as CartoonAdminController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\EventController;
 use App\Http\Controllers\Admin\EventModeratorController;
@@ -184,6 +185,20 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::put('events/{event}/survey/order', [SurveyAdminController::class, 'reorderQuestions'])->name('survey.questions.reorder');
         Route::post('events/{event}/survey/reset', [SurveyAdminController::class, 'resetResponses'])->name('survey.reset');
         Route::get('events/{event}/survey/export', [SurveyAdminController::class, 'export'])->name('survey.export');
+
+        Route::get('events/{event}/cartoon', [CartoonAdminController::class, 'index'])->name('cartoon.index');
+        Route::put('events/{event}/cartoon/settings', [CartoonAdminController::class, 'updateSettings'])->name('cartoon.settings');
+        Route::post('events/{event}/cartoon/sponsors', [CartoonAdminController::class, 'storeSponsor'])->name('cartoon.sponsors.store');
+        Route::put('events/{event}/cartoon/sponsors/order', [CartoonAdminController::class, 'reorderSponsors'])->name('cartoon.sponsors.reorder');
+        Route::put('events/{event}/cartoon/sponsors/{cartoonSponsor}', [CartoonAdminController::class, 'updateSponsor'])->scopeBindings()->name('cartoon.sponsors.update');
+        Route::post('events/{event}/cartoon/sponsors/{cartoonSponsor}/toggle', [CartoonAdminController::class, 'toggleSponsor'])->scopeBindings()->name('cartoon.sponsors.toggle');
+        Route::delete('events/{event}/cartoon/sponsors/{cartoonSponsor}', [CartoonAdminController::class, 'destroySponsor'])->scopeBindings()->name('cartoon.sponsors.destroy');
+        Route::post('events/{event}/cartoon/tests', [CartoonAdminController::class, 'storeTest'])->name('cartoon.tests.store');
+        Route::get('events/{event}/cartoon/status', [CartoonAdminController::class, 'status'])->name('cartoon.status');
+        Route::post('events/{event}/cartoon/cartoons/{cartoon}/retry', [CartoonAdminController::class, 'retry'])->scopeBindings()->name('cartoon.retry');
+        Route::post('events/{event}/cartoon/cartoons/{cartoon}/reframe', [CartoonAdminController::class, 'reframe'])->scopeBindings()->name('cartoon.reframe');
+        Route::get('events/{event}/cartoon/cartoons/{cartoon}/download', [CartoonAdminController::class, 'download'])->scopeBindings()->name('cartoon.download');
+        Route::delete('events/{event}/cartoon/cartoons/{cartoon}', [CartoonAdminController::class, 'destroy'])->scopeBindings()->name('cartoon.destroy');
 
         Route::get('events/{event}/statistics', [StatisticsController::class, 'index'])->name('statistics.index');
         Route::get('events/{event}/statistics/report', [StatisticsController::class, 'report'])->name('statistics.report');
