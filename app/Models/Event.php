@@ -71,6 +71,7 @@ class Event extends Model
         'module_quiz',
         'module_fanclash',
         'module_survey',
+        'module_cartoon',
         'fotobomb_title',
         'lottery_title',
         'voting_title',
@@ -78,6 +79,7 @@ class Event extends Model
         'quiz_title',
         'fanclash_title',
         'survey_title',
+        'cartoon_title',
         'fotobomb_desc',
         'lottery_desc',
         'voting_desc',
@@ -87,6 +89,8 @@ class Event extends Model
         'fanclash_bg_color',
         'fanclash_accent_color',
         'survey_desc',
+        'cartoon_desc',
+        'cartoon_config',
         'quiz_winner_text',
         'quiz_end_sponsor_logo_path',
         'voting_options',
@@ -126,6 +130,7 @@ class Event extends Model
         'tile_quiz_config',
         'tile_fanclash_config',
         'tile_survey_config',
+        'tile_cartoon_config',
         'lottery_extra_fields',
         'membership_extra_fields',
         'starts_at',
@@ -142,6 +147,7 @@ class Event extends Model
         'module_quiz' => 'boolean',
         'module_fanclash' => 'boolean',
         'module_survey' => 'boolean',
+        'module_cartoon' => 'boolean',
         'voting_closed' => 'boolean',
         'voting_ends_at' => 'datetime',
         'lottery_drawn' => 'boolean',
@@ -160,6 +166,8 @@ class Event extends Model
         'tile_quiz_config' => 'array',
         'tile_fanclash_config' => 'array',
         'tile_survey_config' => 'array',
+        'tile_cartoon_config' => 'array',
+        'cartoon_config' => 'array',
         'lottery_extra_fields' => 'array',
         'membership_extra_fields' => 'array',
     ];
@@ -503,6 +511,77 @@ class Event extends Model
         return $this->hasMany(SurveyResponse::class);
     }
 
+    public function cartoonSponsors(): HasMany
+    {
+        return $this->hasMany(CartoonSponsor::class);
+    }
+
+    public function cartoons(): HasMany
+    {
+        return $this->hasMany(Cartoon::class);
+    }
+
+    /**
+     * The cartoon settings an event starts with.
+     *
+     * @return array{sports: list<string>, styles: list<string>, frame_enabled: bool, frame_color_source: string, frame_color: string, co_sponsor_enabled: bool, bubbles_enabled: bool, per_guest_limit: int, event_limit: int|null, send_to_foto_queue: bool, consent_text_en: string, consent_text_de: string}
+     */
+    public static function cartoonConfigDefaults(): array
+    {
+        return [
+            'sports' => array_keys(config('cartoon.sports')),
+            'styles' => array_keys(config('cartoon.styles')),
+            'frame_enabled' => true,
+            'frame_color_source' => 'sponsor',
+            'frame_color' => '#10222e',
+            'co_sponsor_enabled' => true,
+            'bubbles_enabled' => true,
+            'per_guest_limit' => 3,
+            'event_limit' => null,
+            'send_to_foto_queue' => false,
+            'consent_text_en' => 'I agree that my photo is sent to OpenAI to create my cartoon.',
+            'consent_text_de' => 'Ich bin einverstanden, dass mein Foto zur Erstellung meines Cartoons an OpenAI gesendet wird.',
+        ];
+    }
+
+    /**
+     * The event's cartoon settings with defaults filled in. Sports and styles
+     * keep only catalog keys and never end up empty.
+     *
+     * @return array{sports: list<string>, styles: list<string>, frame_enabled: bool, frame_color_source: string, frame_color: string, co_sponsor_enabled: bool, bubbles_enabled: bool, per_guest_limit: int, event_limit: int|null, send_to_foto_queue: bool, consent_text_en: string, consent_text_de: string}
+     */
+    public function cartoonConfig(): array
+    {
+        $defaults = self::cartoonConfigDefaults();
+        $config = array_merge($defaults, is_array($this->cartoon_config) ? $this->cartoon_config : []);
+
+        foreach (['sports', 'styles'] as $list) {
+            $known = array_values(array_intersect($defaults[$list], (array) $config[$list]));
+            $config[$list] = $known === [] ? $defaults[$list] : $known;
+        }
+
+        $config['frame_color'] = $this->hexColorOr($config['frame_color'], $defaults['frame_color']);
+        $config['per_guest_limit'] = max(1, (int) $config['per_guest_limit']);
+        $config['event_limit'] = filled($config['event_limit']) ? max(1, (int) $config['event_limit']) : null;
+
+        return $config;
+    }
+
+    /**
+     * The frame colour of a cartoon whose main sponsor is `$sponsor`.
+     */
+    public function cartoonFrameColor(?CartoonSponsor $sponsor): string
+    {
+        $config = $this->cartoonConfig();
+        $eventColor = $this->hexColorOr($this->primary_color, $config['frame_color']);
+
+        return match ($config['frame_color_source']) {
+            'custom' => $config['frame_color'],
+            'event' => $eventColor,
+            default => $this->hexColorOr($sponsor?->brand_color, $eventColor),
+        };
+    }
+
     /**
      * Media-disk paths stored on the event row itself, including the ones
      * tucked inside the tile and vidiwall frame JSON configs.
@@ -525,7 +604,7 @@ class Event extends Model
 
     /**
      * Every media-disk path owned by this event: its own files plus those of
-     * its uploads, quiz questions and fan clash matchups/rounds.
+     * its uploads, quiz questions, fan clash matchups/rounds and cartoons.
      *
      * @return Collection<int, string>
      */
@@ -537,6 +616,8 @@ class Event extends Model
             ->merge(QuizQuestion::allMediaPaths($this->quizQuestions()->getQuery()))
             ->merge(FanClashMatchup::allMediaPaths($this->fanClashMatchups()->getQuery()))
             ->merge(FanClashRound::allMediaPaths($this->fanClashRounds()->getQuery()))
+            ->merge(CartoonSponsor::allMediaPaths($this->cartoonSponsors()->getQuery()))
+            ->merge(Cartoon::allMediaPaths($this->cartoons()->getQuery()))
             ->unique()
             ->values();
     }
@@ -1033,6 +1114,7 @@ class Event extends Model
             'quiz' => 'brain',
             'fanclash' => 'swords',
             'survey' => 'clipboard-list',
+            'cartoon' => 'sparkles',
         ];
     }
 
