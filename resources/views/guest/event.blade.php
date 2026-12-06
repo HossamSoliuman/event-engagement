@@ -68,6 +68,14 @@
             padding: 0
         }
         [hidden] { display: none !important; }
+
+        /* Thin, quiet scrollbars that follow the page's text colour on light and dark designs. */
+        * { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--text) 22%, transparent) transparent; }
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--text) 22%, transparent); border: 2px solid transparent; border-radius: 8px; background-clip: padding-box; }
+        ::-webkit-scrollbar-thumb:hover { background-color: color-mix(in srgb, var(--text) 38%, transparent); }
+        ::-webkit-scrollbar-button { display: none; }
         .lucide-icon { width: 1em; height: 1em; vertical-align: text-bottom; stroke-width: 2px; }
         .s-icon .lucide-icon, .uz-icon .lucide-icon, .cl-card-media .lucide-icon, .tile-icon .lucide-icon { stroke-width: 1.5px; }
         @keyframes ebspin { to { transform: rotate(360deg); } }

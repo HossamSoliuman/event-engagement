@@ -37,12 +37,7 @@
             .ct-secondary:active { transform: scale(.98); }
             .ct-mine { margin-top: 26px; }
             .ct-mine-title { font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
-            .ct-strip { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, .18) transparent; }
-            .ct-strip::-webkit-scrollbar { height: 6px; }
-            .ct-strip::-webkit-scrollbar-track { background: transparent; }
-            .ct-strip::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, .18); border-radius: 3px; }
-            .ct-strip::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, .3); }
-            .ct-strip::-webkit-scrollbar-button { display: none; }
+            .ct-strip { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 6px; }
             .ct-thumb { flex: 0 0 auto; width: 84px; aspect-ratio: 1200 / 2056; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); background: var(--card); padding: 0; cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--muted); }
             .ct-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
             .ct-thumb.active { border-color: #a855f7; box-shadow: 0 0 0 2px rgba(168, 85, 247, .4); }

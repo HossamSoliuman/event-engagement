@@ -17,6 +17,14 @@
         *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
         .lucide-icon { width: 16px; height: 16px; vertical-align: text-bottom; stroke-width: 2px; }
         html,body{height:100%;font-family:'DM Sans',sans-serif;background:var(--dark);color:var(--text);font-size:14px}
+
+        /* Thin, quiet scrollbars everywhere; the sidebar keeps its hidden one. */
+        * { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, .18) transparent; }
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, .18); border: 2px solid transparent; border-radius: 8px; background-clip: padding-box; }
+        ::-webkit-scrollbar-thumb:hover { background-color: rgba(255, 255, 255, .32); }
+        ::-webkit-scrollbar-button { display: none; }
         h1,h2,h3,h4,h5{font-family:'Syne',sans-serif}
         a{color:inherit;text-decoration:none}
         code{font-family:monospace;background:rgba(255,255,255,.06);padding:2px 6px;border-radius:4px;font-size:12px}

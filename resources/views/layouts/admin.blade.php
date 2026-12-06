@@ -33,6 +33,14 @@
             padding: 0
         }
 
+        /* Thin, quiet scrollbars everywhere; the sidebar keeps its hidden one. */
+        * { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, .18) transparent; }
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, .18); border: 2px solid transparent; border-radius: 8px; background-clip: padding-box; }
+        ::-webkit-scrollbar-thumb:hover { background-color: rgba(255, 255, 255, .32); }
+        ::-webkit-scrollbar-button { display: none; }
+
         .lucide-icon {
             width: 16px;
             height: 16px;
