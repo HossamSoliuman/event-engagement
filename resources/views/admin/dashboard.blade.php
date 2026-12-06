@@ -139,6 +139,8 @@
             'voting.revealed'      => '<i data-lucide="trophy" class="lucide-icon"></i>',
             'membership.signup'    => '<i data-lucide="star" class="lucide-icon"></i>',
             'survey.submitted'     => '<i data-lucide="clipboard-check" class="lucide-icon"></i>',
+            'cartoon.uploaded'     => '<i data-lucide="sparkles" class="lucide-icon"></i>',
+            'cartoon.test_started' => '<i data-lucide="flask-conical" class="lucide-icon"></i>',
             'admin.login'          => '<i data-lucide="key" class="lucide-icon"></i>',
             'event.created'        => '<i data-lucide="calendar" class="lucide-icon"></i>',
             'event.updated'        => '<i data-lucide="edit-3" class="lucide-icon"></i>',

@@ -248,6 +248,7 @@ trait CalculatesEventStatistics
             'quiz' => ['Quiz', $event->module_quiz, fn () => $event->quizAnswers()],
             'fanclash' => ['Fan Clash', $event->module_fanclash, fn () => $event->fanClashParticipants()],
             'survey' => ['Fan Survey', $event->module_survey, fn () => $event->surveyResponses()],
+            'cartoon' => ['AI Cartoon', $event->module_cartoon, fn () => $event->cartoons()->guest()],
         ];
 
         $statistics = [];
@@ -294,6 +295,7 @@ trait CalculatesEventStatistics
             'quiz' => fn () => $event->quizAnswers(),
             'fanclash' => fn () => $event->fanClashParticipants(),
             'survey' => fn () => $event->surveyResponses(),
+            'cartoon' => fn () => $event->cartoons()->guest(),
         ];
 
         foreach ($relations as $key => $relation) {
