@@ -143,6 +143,95 @@ class Cartoon extends Model
     }
 
     /**
+     * Puts a finished guest cartoon into the Foto Queue as a pending photo when
+     * the event sends cartoons there, so moderators approve it onto the
+     * vidiwall like any upload. The queue gets its own copy of the file.
+     */
+    public function sendToFotoQueue(): void
+    {
+        $this->loadMissing('event');
+
+        if ($this->is_test || $this->foto_upload_id || ! $this->isDone() || ! $this->event->cartoonConfig()['send_to_foto_queue']) {
+            return;
+        }
+
+        [$filePath, $thumbnailPath, $size] = $this->copyForFotoQueue();
+
+        if ($filePath === null) {
+            return;
+        }
+
+        $foto = FotoUpload::create([
+            'event_id' => $this->event_id,
+            'visitor_id' => $this->visitor_id,
+            'file_path' => $filePath,
+            'thumbnail_path' => $thumbnailPath,
+            'media_type' => 'photo',
+            'original_filename' => $this->downloadName(),
+            'file_size' => $size,
+            'mime_type' => 'image/jpeg',
+            'uploader_session' => $this->uploader_session,
+            'status' => 'pending',
+        ]);
+
+        $this->forceFill(['foto_upload_id' => $foto->id])->save();
+    }
+
+    /**
+     * After a re-frame, the Foto Queue's copy shows the new frame too.
+     */
+    public function refreshFotoQueueCopy(): void
+    {
+        $foto = $this->fotoUpload;
+
+        if (! $foto) {
+            return;
+        }
+
+        [$filePath, $thumbnailPath, $size] = $this->copyForFotoQueue();
+
+        if ($filePath === null) {
+            return;
+        }
+
+        $previous = array_filter([$foto->file_path, $foto->thumbnail_path]);
+        $foto->update(['file_path' => $filePath, 'thumbnail_path' => $thumbnailPath, 'file_size' => $size]);
+        Storage::disk('media')->delete($previous);
+    }
+
+    /**
+     * Copies the framed cartoon and its thumbnail into the event's Foto Queue
+     * folder. Read and written rather than copied on the disk, which fails
+     * silently between some buckets.
+     *
+     * @return array{0: string|null, 1: string|null, 2: int}
+     */
+    private function copyForFotoQueue(): array
+    {
+        $disk = Storage::disk('media');
+        $source = $this->framed_path ?: $this->raw_path;
+
+        if (! $source || ! $disk->exists($source)) {
+            return [null, null, 0];
+        }
+
+        $directory = "fotos/event-{$this->event_id}";
+        $name = "cartoon-{$this->id}-".Str::random(8);
+        $contents = $disk->get($source);
+        $filePath = "{$directory}/{$name}.".(pathinfo($source, PATHINFO_EXTENSION) ?: 'jpg');
+        $disk->put($filePath, $contents);
+
+        $thumbnailPath = null;
+
+        if ($this->thumbnail_path && $disk->exists($this->thumbnail_path)) {
+            $thumbnailPath = "{$directory}/thumb_{$name}.jpg";
+            $disk->put($thumbnailPath, $disk->get($this->thumbnail_path));
+        }
+
+        return [$filePath, $thumbnailPath, strlen($contents)];
+    }
+
+    /**
      * How many cartoons the generator makes before this one: 0 once it is
      * being made. Admin tests go first.
      */

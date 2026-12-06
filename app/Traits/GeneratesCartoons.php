@@ -268,6 +268,12 @@ trait GeneratesCartoons
 
         $cartoon->forceFill(['status' => Cartoon::STATUS_DONE, 'error' => $error, 'finished_at' => now()])->save();
 
+        try {
+            $cartoon->sendToFotoQueue();
+        } catch (\Throwable $exception) {
+            Log::warning("Cartoon {$cartoon->id} could not go to the Foto Queue", ['exception' => $exception]);
+        }
+
         $this->cartoonTally['done']++;
         $this->reportCartoon("Cartoon {$cartoon->id} done");
     }

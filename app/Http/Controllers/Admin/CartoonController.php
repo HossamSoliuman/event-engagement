@@ -204,6 +204,7 @@ class CartoonController extends Controller
         try {
             $this->frameCartoon($cartoon);
             $cartoon->forceFill(['error' => null])->save();
+            $cartoon->refreshFotoQueueCopy();
         } catch (\Throwable $exception) {
             Log::warning("Cartoon {$cartoon->id} re-frame failed", ['exception' => $exception]);
 
