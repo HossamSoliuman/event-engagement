@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Http\Middleware\TrackPageView;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Foundation\Support\Providers\RouteServiceProvider as ServiceProvider;
 use Illuminate\Http\Request;
@@ -47,6 +48,15 @@ class RouteServiceProvider extends ServiceProvider
     {
         RateLimiter::for('api', function (Request $request) {
             return Limit::perMinute(60)->by($request->user()?->id ?: $request->ip());
+        });
+
+        // Cartoon uploads are paid AI calls: a few per guest browser, and a cap per
+        // network that a whole venue behind one Wi-Fi address still fits under.
+        RateLimiter::for('cartoon-uploads', function (Request $request) {
+            return [
+                Limit::perMinute(4)->by('visitor:'.($request->cookie(TrackPageView::COOKIE) ?: $request->ip())),
+                Limit::perMinute(120)->by('ip:'.$request->ip()),
+            ];
         });
     }
 }

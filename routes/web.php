@@ -20,6 +20,7 @@ use App\Http\Controllers\Admin\VotingAdminController;
 use App\Http\Controllers\Api\MobileApiController;
 use App\Http\Controllers\ArtisanController;
 use App\Http\Controllers\Auth\AdminAuthController;
+use App\Http\Controllers\Guest\CartoonController as GuestCartoonController;
 use App\Http\Controllers\Guest\EventPageController;
 use App\Http\Controllers\Guest\FanClashController as GuestFanClashController;
 use App\Http\Controllers\Guest\FotoBombController;
@@ -54,6 +55,9 @@ Route::post('/e/{slug}/quiz/answer', [GuestQuizController::class, 'answer'])->na
 Route::get('/e/{slug}/clash/status', [GuestFanClashController::class, 'status'])->name('fanclash.guest.status');
 Route::post('/e/{slug}/clash/tap', [GuestFanClashController::class, 'tap'])->name('fanclash.guest.tap');
 Route::post('/e/{slug}/survey', [GuestSurveyController::class, 'submit'])->name('survey.guest.submit');
+Route::post('/e/{slug}/cartoon', [GuestCartoonController::class, 'store'])->middleware('throttle:cartoon-uploads')->name('cartoon.guest.store');
+Route::get('/e/{slug}/cartoon/{cartoon}/status', [GuestCartoonController::class, 'status'])->whereNumber('cartoon')->name('cartoon.guest.status');
+Route::get('/e/{slug}/cartoon/{cartoon}/download', [GuestCartoonController::class, 'download'])->whereNumber('cartoon')->name('cartoon.guest.download');
 
 Route::get('/screen/{slug}', [VidiwallController::class, 'show'])->middleware('track.view:vidiwall')->name('vidiwall.show');
 Route::get('/screen/{slug}/feed', [VidiwallController::class, 'feed'])->name('vidiwall.feed');
