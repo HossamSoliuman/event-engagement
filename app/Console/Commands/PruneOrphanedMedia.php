@@ -3,6 +3,8 @@
 namespace App\Console\Commands;
 
 use App\Models\ArchivedFotoUpload;
+use App\Models\Cartoon;
+use App\Models\CartoonSponsor;
 use App\Models\Event;
 use App\Models\FanClashMatchup;
 use App\Models\FanClashRound;
@@ -21,7 +23,7 @@ class PruneOrphanedMedia extends Command
         {--dry-run : List orphaned files without deleting anything}
         {--min-age=60 : Leave files modified within this many minutes alone, so in-flight uploads survive (0 disables)}';
 
-    protected $description = 'Delete files on the media disk that no event, upload, question, matchup, user or setting references anymore';
+    protected $description = 'Delete files on the media disk that no event, upload, question, matchup, cartoon, sponsor, user or setting references anymore';
 
     public function handle(): int
     {
@@ -98,6 +100,8 @@ class PruneOrphanedMedia extends Command
             ->merge(QuizQuestion::allMediaPaths())
             ->merge(FanClashMatchup::allMediaPaths())
             ->merge(FanClashRound::allMediaPaths())
+            ->merge(Cartoon::allMediaPaths())
+            ->merge(CartoonSponsor::allMediaPaths())
             ->merge(User::allMediaPaths())
             ->push(SiteSetting::where('key', 'privacy_policy_path')->value('value'))
             ->filter()
