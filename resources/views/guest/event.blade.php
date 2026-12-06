@@ -1499,7 +1499,7 @@
         </div>
 
         <div class="tile-grid">
-            @foreach ([['fotobomb', '<i data-lucide="camera" class="lucide-icon"></i>', $event->fotobomb_title, '#FF3D00'], ['voting', '<i data-lucide="trophy" class="lucide-icon"></i>', $event->voting_title, '#FFD700'], ['lottery', '<i data-lucide="ticket" class="lucide-icon"></i>', $event->lottery_title, '#6366f1'], ['membership', '<i data-lucide="crown" class="lucide-icon"></i>', $event->membership_title, '#22c55e'], ['quiz', '<i data-lucide="brain" class="lucide-icon"></i>', $event->quiz_title, '#f59e0b'], ['fanclash', '<i data-lucide="swords" class="lucide-icon"></i>', $event->fanclash_title, '#ef4444'], ['survey', '<i data-lucide="clipboard-list" class="lucide-icon"></i>', $event->survey_title, '#14b8a6']] as [$mod, $defaultIcon, $defaultName, $defaultAccent])
+            @foreach ([['fotobomb', '<i data-lucide="camera" class="lucide-icon"></i>', $event->fotobomb_title, '#FF3D00'], ['voting', '<i data-lucide="trophy" class="lucide-icon"></i>', $event->voting_title, '#FFD700'], ['lottery', '<i data-lucide="ticket" class="lucide-icon"></i>', $event->lottery_title, '#6366f1'], ['membership', '<i data-lucide="crown" class="lucide-icon"></i>', $event->membership_title, '#22c55e'], ['quiz', '<i data-lucide="brain" class="lucide-icon"></i>', $event->quiz_title, '#f59e0b'], ['fanclash', '<i data-lucide="swords" class="lucide-icon"></i>', $event->fanclash_title, '#ef4444'], ['survey', '<i data-lucide="clipboard-list" class="lucide-icon"></i>', $event->survey_title, '#14b8a6'], ['cartoon', '<i data-lucide="sparkles" class="lucide-icon"></i>', $event->cartoon_title, '#a855f7']] as [$mod, $defaultIcon, $defaultName, $defaultAccent])
                 @if (!$event->{'module_' . $mod})
                     @continue
                 @endif
@@ -1526,6 +1526,7 @@
                             'quiz' => 'background:linear-gradient(160deg,#1c1200,#0a0800)',
                             'fanclash' => 'background:linear-gradient(160deg,#2a0808,#0d0303)',
                             'survey' => 'background:linear-gradient(160deg,#04201d,#010d0c)',
+                            'cartoon' => 'background:linear-gradient(160deg,#1d0a2e,#0b0414)',
                         };
 
                     $accentStyle = match ($mod) {
@@ -1536,6 +1537,7 @@
                         'quiz' => 'background:#f59e0b',
                         'fanclash' => 'background:#ef4444',
                         'survey' => 'background:#14b8a6',
+                        'cartoon' => 'background:#a855f7',
                     };
                 @endphp
 
@@ -1614,6 +1616,9 @@
                                     'survey' => $event->survey_desc
                                         ? \Illuminate\Support\Str::limit($event->survey_desc, 30)
                                         : 'Share your opinion',
+                                    'cartoon' => $event->cartoon_desc
+                                        ? \Illuminate\Support\Str::limit($event->cartoon_desc, 30)
+                                        : 'Become a cartoon',
                                 } }}
                             @endif
                         </div>
@@ -2159,6 +2164,10 @@
         </div>
     @endif
 
+    @if ($event->module_cartoon)
+        @include('guest._cartoon')
+    @endif
+
     <div id="toast"></div>
 
     @include('layouts._server-clock')
@@ -2209,6 +2218,7 @@
             window.scrollTo(0, 0);
             if (n === 'fanclash' && window.fcOpen) { window.fcOpen(); }
             if (n === 'voting' && window.voteOpen) { window.voteOpen(); }
+            if (n === 'cartoon' && window.ctOpen) { window.ctOpen(); }
         }
 
         function closeModule(n) {

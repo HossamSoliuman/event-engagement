@@ -23,7 +23,11 @@ class EventPageController extends Controller
         $surveyAnswered = $event->module_survey && $visitorId
             && $event->surveyResponses()->where('visitor_id', $visitorId)->exists();
 
-        return view('guest.event', compact('event', 'guestSession', 'privacyUrl', 'surveyAnswered'));
+        $myCartoons = $event->module_cartoon ? CartoonController::mine($event, $visitorId) : [];
+        $cartoonsLeft = $event->module_cartoon ? CartoonController::cartoonsLeft($event, $visitorId) : 0;
+        $cartoonLimit = $event->module_cartoon ? CartoonController::limitReason($event, $visitorId) : null;
+
+        return view('guest.event', compact('event', 'guestSession', 'privacyUrl', 'surveyAnswered', 'myCartoons', 'cartoonsLeft', 'cartoonLimit'));
     }
 
     public function startSession(Request $request, string $slug)
