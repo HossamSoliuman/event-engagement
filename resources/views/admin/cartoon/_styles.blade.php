@@ -100,6 +100,24 @@
         .ct-flow.is-off .ct-flow-step:not(.is-on) { border-style: dashed; border-color: var(--border); background: none; color: var(--muted); opacity: .55; }
         .ct-flow.is-off .ct-flow-arrow { opacity: .3; }
 
+        .ct-usage { margin-bottom: 20px; }
+        .ct-meters { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px 18px; }
+        .ct-meter { min-width: 0; }
+        .ct-meter-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 7px; font-size: 12.5px; color: var(--muted); }
+        .ct-meter-top span { display: inline-flex; align-items: center; gap: 6px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .ct-meter-top .lucide-icon { width: 14px; height: 14px; flex-shrink: 0; }
+        .ct-meter-top strong { color: var(--text); font-weight: 700; white-space: nowrap; }
+        .ct-meter-bar { height: 6px; border-radius: 3px; background: var(--dark); border: 1px solid var(--border); overflow: hidden; }
+        .ct-meter-bar span { display: block; height: 100%; border-radius: 3px; background: var(--green); transition: width .3s; }
+        .ct-meter-bar span.is-warn { background: var(--gold); }
+        .ct-meter-bar span.is-full { background: #f87171; }
+        .ct-refusals { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); }
+        .ct-refusals-label { display: inline-flex; align-items: center; gap: 6px; margin-right: 4px; font-size: 12.5px; color: var(--muted); }
+        .ct-refusals-label .lucide-icon { width: 14px; height: 14px; }
+        .ct-refusal { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border: 1px solid var(--border); border-radius: 20px; background: var(--dark); font-size: 12px; color: var(--muted); }
+        .ct-refusal strong { color: var(--text); font-weight: 700; }
+        .ct-refusal.is-none { border-style: dashed; }
+
         .ct-limits { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; padding: 13px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--dark); }
         .ct-limit-row { display: flex; align-items: center; gap: 9px; font-size: 13px; color: var(--muted); }
         .ct-limit-row > .lucide-icon { width: 15px; height: 15px; flex-shrink: 0; }

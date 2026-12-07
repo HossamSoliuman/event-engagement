@@ -63,6 +63,7 @@ class CartoonController extends Controller
             'statusCounts' => $this->statusCounts($event),
             'sponsorCounts' => $this->sponsorCounts($event),
             'spend' => $this->spend($event),
+            'usage' => $this->usage($event),
             'hasApiKey' => filled(config('services.openai.key')),
             'cartoonActions' => $this->cartoonActions(),
             'routePrefix' => $this->routePrefix(),
@@ -159,6 +160,17 @@ class CartoonController extends Controller
      */
     public function storeTest(StoreCartoonTestRequest $request, Event $event): RedirectResponse
     {
+        $blocked = match (true) {
+            (bool) config('cartoon.paused') => 'Cartoons are paused on this server, so no test can run.',
+            Cartoon::dailyLimitReached() => "Today's cartoon cap is reached, so no more tests can run today.",
+            Cartoon::dailySpendLimitReached() => "Today's spend cap is reached, so no more tests can run today.",
+            default => null,
+        };
+
+        if ($blocked !== null) {
+            return back()->with('error', $blocked)->withFragment('ct-test');
+        }
+
         Cartoon::start($event, $request->file('photo'), ['is_test' => true], $request->choice());
 
         ActivityLog::record('cartoon.test_started', [], $event->id);
@@ -338,6 +350,40 @@ class CartoonController extends Controller
             'test_tokens' => $testTokens,
             'images' => (int) $totals->sum('images'),
             'cost' => is_numeric($price) ? round(($guestTokens + $testTokens) / 1_000_000 * (float) $price, 2) : null,
+        ];
+    }
+
+    /**
+     * How much of each cap is used, today's estimated spend and today's
+     * refused uploads by reason, for the usage panel.
+     *
+     * @return array{closed: string|null, event_used: int, event_cap: int, hour_used: int, hour_cap: int, waiting: int, queue_cap: int, today_used: int, today_cap: int, spent_today: float|null, spend_cap: float|null, refusals: array<string, int>}
+     */
+    protected function usage(Event $event): array
+    {
+        $config = $event->cartoonConfig();
+        $spendCap = config('cartoon.daily_spend_limit');
+
+        return [
+            'closed' => $event->cartoonClosedReason(),
+            'event_used' => $event->cartoons()->guest()->counted()->count(),
+            'event_cap' => $config['event_limit'],
+            'hour_used' => $event->cartoons()->guest()->counted()->where('created_at', '>=', now()->subHour())->count(),
+            'hour_cap' => $config['hourly_limit'],
+            'waiting' => $event->cartoons()->guest()->whereIn('status', [Cartoon::STATUS_PENDING, Cartoon::STATUS_PROCESSING])->count(),
+            'queue_cap' => (int) config('cartoon.queue_limit'),
+            'today_used' => Cartoon::madeToday(),
+            'today_cap' => (int) config('cartoon.daily_limit'),
+            'spent_today' => Cartoon::spentToday(),
+            'spend_cap' => is_numeric($spendCap) ? (float) $spendCap : null,
+            'refusals' => $event->cartoonRefusals()->today()
+                ->selectRaw('reason, COUNT(*) as total')
+                ->groupBy('reason')
+                ->orderByDesc('total')
+                ->toBase()
+                ->pluck('total', 'reason')
+                ->map(fn (mixed $total) => (int) $total)
+                ->all(),
         ];
     }
 

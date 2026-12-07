@@ -42,6 +42,7 @@
     @endunless
 
     @include('admin.cartoon._stats')
+    @include('admin.cartoon._usage')
 
     <nav class="tabs ct-tabs" role="tablist" aria-label="AI Cartoon sections">
         @foreach ($ctTabs as $tab => [$tabIcon, $tabLabel, $tabCount])
