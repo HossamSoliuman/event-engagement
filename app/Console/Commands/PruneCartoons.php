@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\Cartoon;
+use App\Models\CartoonRefusal;
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\File;
@@ -13,7 +14,7 @@ class PruneCartoons extends Command
     protected $signature = 'cartoons:prune
         {--dry-run : List what would be deleted without deleting anything}';
 
-    protected $description = 'Delete guest selfies and raw AI images once an event is over (framed cartoons stay), plus stale staged copies';
+    protected $description = 'Delete guest selfies and raw AI images once an event is over (framed cartoons stay), old refused-upload records and stale staged copies';
 
     /** Staged copies older than this are leftovers of a run that died. */
     private const STAGED_FILE_HOURS = 6;
@@ -52,10 +53,14 @@ class PruneCartoons extends Command
 
         $staged = $this->pruneStagedFiles($dryRun);
 
+        $refusals = CartoonRefusal::query()->where('created_at', '<', now()->subDays(max(1, (int) config('cartoon.refusal_retention_days'))));
+        $refused = $dryRun ? $refusals->count() : $refusals->delete();
+
         $this->info(sprintf(
-            '%s the photos of %d cartoon(s) and %d stale staged file(s).',
+            '%s the photos of %d cartoon(s), %d refused-upload record(s) and %d stale staged file(s).',
             $dryRun ? 'Would delete' : 'Deleted',
             $cleared,
+            $refused,
             $staged,
         ));
 
