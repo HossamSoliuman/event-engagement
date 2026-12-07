@@ -49,6 +49,52 @@ return [
     /** USD per million output tokens, for the spend estimate in the admin. Empty shows tokens only. */
     'output_token_price' => env('CARTOON_OUTPUT_TOKEN_PRICE'),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Usage limits
+    |--------------------------------------------------------------------------
+    |
+    | Every cartoon is a paid image call. These caps hold no matter who the
+    | guest is; the per-event cap and hourly cap live in each event's settings.
+    |
+    */
+
+    /** Stops every upload and every drawing at once, on all events. */
+    'paused' => (bool) env('CARTOON_PAUSED', false),
+
+    /** Most cartoons a day across all events, admin tests included. 0 for no cap. */
+    'daily_limit' => (int) env('CARTOON_DAILY_LIMIT', 500),
+
+    /** USD a day after which uploads stop. Needs output_token_price; empty for no cap. */
+    'daily_spend_limit' => env('CARTOON_DAILY_SPEND_LIMIT'),
+
+    /** Guest cartoons waiting per event before new uploads have to wait. */
+    'queue_limit' => (int) env('CARTOON_QUEUE_LIMIT', 20),
+
+    /** Minutes before the event starts and after it ends that guests can still upload. */
+    'window_margin' => 120,
+
+    /** Hours the upload pass in a loaded guest page stays valid. */
+    'upload_pass_hours' => 24,
+
+    /** Seconds a guest page has to be open before an upload can come from it. */
+    'min_seconds_on_page' => 3,
+
+    /** Shortest photo edge, in pixels, worth a paid call. */
+    'min_photo_edge' => 300,
+
+    /** Bits (of 64) two photo fingerprints may differ by and still count as the same photo. */
+    'duplicate_distance' => 3,
+
+    /** Photos the safety filter refuses before that guest can't upload any more. */
+    'refused_limit' => 3,
+
+    /** Share of the event cap at which admins get an email. */
+    'alert_share' => 0.8,
+
+    /** Days refused-upload records are kept. */
+    'refusal_retention_days' => 30,
+
     'sports' => [
         'alpine' => 'Alpine ski racing',
         'biathlon' => 'Biathlon',

@@ -521,10 +521,38 @@ class Event extends Model
         return $this->hasMany(Cartoon::class);
     }
 
+    public function cartoonRefusals(): HasMany
+    {
+        return $this->hasMany(CartoonRefusal::class);
+    }
+
+    /**
+     * Why guests can't send a cartoon photo to this event right now, or null.
+     * Server-wide switches and caps come first, then the event's own.
+     */
+    public function cartoonClosedReason(): ?string
+    {
+        $config = $this->cartoonConfig();
+        $margin = (int) config('cartoon.window_margin');
+        $guestCartoons = fn () => $this->cartoons()->guest();
+
+        return match (true) {
+            (bool) config('cartoon.paused') => 'paused',
+            $this->starts_at !== null && now()->lt($this->starts_at->copy()->subMinutes($margin)) => 'not_started',
+            $this->ends_at !== null && now()->gt($this->ends_at->copy()->addMinutes($margin)) => 'ended',
+            Cartoon::dailyLimitReached() => 'daily_limit',
+            Cartoon::dailySpendLimitReached() => 'spend_limit',
+            $guestCartoons()->counted()->count() >= $config['event_limit'] => 'event_limit',
+            $guestCartoons()->counted()->where('created_at', '>=', now()->subHour())->count() >= $config['hourly_limit'] => 'hourly_limit',
+            $guestCartoons()->whereIn('status', [Cartoon::STATUS_PENDING, Cartoon::STATUS_PROCESSING])->count() >= (int) config('cartoon.queue_limit') => 'queue_full',
+            default => null,
+        };
+    }
+
     /**
      * The cartoon settings an event starts with.
      *
-     * @return array{sports: list<string>, styles: list<string>, frame_enabled: bool, frame_color_source: string, frame_color: string, co_sponsor_enabled: bool, bubbles_enabled: bool, per_guest_limit: int, event_limit: int|null, send_to_foto_queue: bool, consent_text_en: string, consent_text_de: string}
+     * @return array{sports: list<string>, styles: list<string>, frame_enabled: bool, frame_color_source: string, frame_color: string, co_sponsor_enabled: bool, bubbles_enabled: bool, per_guest_limit: int, event_limit: int, hourly_limit: int, send_to_foto_queue: bool, consent_text_en: string, consent_text_de: string}
      */
     public static function cartoonConfigDefaults(): array
     {
@@ -537,7 +565,8 @@ class Event extends Model
             'co_sponsor_enabled' => true,
             'bubbles_enabled' => true,
             'per_guest_limit' => 3,
-            'event_limit' => null,
+            'event_limit' => 300,
+            'hourly_limit' => 100,
             'send_to_foto_queue' => false,
             'consent_text_en' => 'I agree that my photo is sent to an AI service to create my cartoon.',
             'consent_text_de' => 'Ich bin einverstanden, dass mein Foto zur Erstellung meines Cartoons an einen KI-Dienst gesendet wird.',
@@ -548,7 +577,7 @@ class Event extends Model
      * The event's cartoon settings with defaults filled in. Sports and styles
      * keep only catalog keys and never end up empty.
      *
-     * @return array{sports: list<string>, styles: list<string>, frame_enabled: bool, frame_color_source: string, frame_color: string, co_sponsor_enabled: bool, bubbles_enabled: bool, per_guest_limit: int, event_limit: int|null, send_to_foto_queue: bool, consent_text_en: string, consent_text_de: string}
+     * @return array{sports: list<string>, styles: list<string>, frame_enabled: bool, frame_color_source: string, frame_color: string, co_sponsor_enabled: bool, bubbles_enabled: bool, per_guest_limit: int, event_limit: int, hourly_limit: int, send_to_foto_queue: bool, consent_text_en: string, consent_text_de: string}
      */
     public function cartoonConfig(): array
     {
@@ -562,7 +591,8 @@ class Event extends Model
 
         $config['frame_color'] = $this->hexColorOr($config['frame_color'], $defaults['frame_color']);
         $config['per_guest_limit'] = max(1, (int) $config['per_guest_limit']);
-        $config['event_limit'] = filled($config['event_limit']) ? max(1, (int) $config['event_limit']) : null;
+        $config['event_limit'] = max(1, (int) ($config['event_limit'] ?: $defaults['event_limit']));
+        $config['hourly_limit'] = max(1, (int) ($config['hourly_limit'] ?: $defaults['hourly_limit']));
 
         return $config;
     }

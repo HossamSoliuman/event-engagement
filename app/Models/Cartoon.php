@@ -46,6 +46,7 @@ class Cartoon extends Model
         'visitor_id',
         'is_test',
         'photo_path',
+        'photo_hash',
         'raw_path',
         'framed_path',
         'thumbnail_path',
@@ -126,6 +127,99 @@ class Cartoon extends Model
         Storage::disk('media')->put($path, (string) $image->encode('jpg', 90));
 
         return $path;
+    }
+
+    /**
+     * Reads a guest photo before anything is stored or paid for: its upright
+     * size and a 64-bit fingerprint (difference hash) that stays the same when
+     * the photo is re-saved or resized. Null when the file isn't a readable image.
+     *
+     * @return array{width: int, height: int, hash: string}|null
+     */
+    public static function inspectPhoto(UploadedFile $file): ?array
+    {
+        try {
+            $image = Image::make($file->getRealPath());
+        } catch (\Throwable) {
+            return null;
+        }
+
+        if (function_exists('exif_read_data')) {
+            try {
+                $image->orientate();
+            } catch (\Throwable) {
+            }
+        }
+
+        $width = $image->width();
+        $height = $image->height();
+        $image->greyscale()->resize(9, 8);
+
+        $bits = '';
+        for ($y = 0; $y < 8; $y++) {
+            for ($x = 0; $x < 8; $x++) {
+                $bits .= $image->pickColor($x, $y)[0] < $image->pickColor($x + 1, $y)[0] ? '1' : '0';
+            }
+        }
+
+        $image->destroy();
+
+        $hash = implode('', array_map(fn (string $nibble) => dechex(bindec($nibble)), str_split($bits, 4)));
+
+        return ['width' => $width, 'height' => $height, 'hash' => $hash];
+    }
+
+    /**
+     * How many of the 64 bits two photo fingerprints differ in.
+     */
+    public static function photoDistance(string $first, string $second): int
+    {
+        $distance = 0;
+
+        foreach (str_split(strtolower($first)) as $index => $nibble) {
+            $distance += substr_count(decbin(hexdec($nibble) ^ hexdec($second[$index] ?? '0')), '1');
+        }
+
+        return $distance;
+    }
+
+    /**
+     * Cartoons made today across every event, admin tests included.
+     */
+    public static function madeToday(): int
+    {
+        return static::query()->counted()->where('created_at', '>=', now()->startOfDay())->count();
+    }
+
+    public static function dailyLimitReached(): bool
+    {
+        $limit = (int) config('cartoon.daily_limit');
+
+        return $limit > 0 && static::madeToday() >= $limit;
+    }
+
+    /**
+     * Estimated USD spent on cartoons today, or null without a token price.
+     */
+    public static function spentToday(): ?float
+    {
+        $price = config('cartoon.output_token_price');
+
+        if (! is_numeric($price)) {
+            return null;
+        }
+
+        $tokens = (int) static::query()->where('created_at', '>=', now()->startOfDay())->sum('output_tokens');
+
+        return $tokens / 1_000_000 * (float) $price;
+    }
+
+    public static function dailySpendLimitReached(): bool
+    {
+        $limit = config('cartoon.daily_spend_limit');
+        $spent = static::spentToday();
+
+        return is_numeric($limit) && $spent !== null && $spent >= (float) $limit;
     }
 
     /**
@@ -279,6 +373,25 @@ class Cartoon extends Model
     public function scopeTest(Builder $query): Builder
     {
         return $query->where('is_test', true);
+    }
+
+    /**
+     * Pending cartoons the generator may draw: admin tests always, guest
+     * cartoons only while their event is active with the module on.
+     */
+    public function scopeClaimable(Builder $query): Builder
+    {
+        return $query->where('status', self::STATUS_PENDING)->where(fn (Builder $query) => $query
+            ->where('is_test', true)
+            ->orWhereHas('event', fn (Builder $event) => $event->where('is_active', true)->where('module_cartoon', true)));
+    }
+
+    /**
+     * The guest's photos the safety filter turned away.
+     */
+    public function scopeRefused(Builder $query): Builder
+    {
+        return $query->where('status', self::STATUS_FAILED)->where('error', self::REFUSED_MESSAGE);
     }
 
     /**
