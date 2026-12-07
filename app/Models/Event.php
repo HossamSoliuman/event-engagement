@@ -572,14 +572,27 @@ class Event extends Model
      */
     public function cartoonFrameColor(?CartoonSponsor $sponsor): string
     {
-        $config = $this->cartoonConfig();
-        $eventColor = $this->hexColorOr($this->primary_color, $config['frame_color']);
+        $colors = $this->cartoonFrameColors($sponsor);
 
-        return match ($config['frame_color_source']) {
-            'custom' => $config['frame_color'],
+        return $colors[$this->cartoonConfig()['frame_color_source']] ?? $colors['sponsor'];
+    }
+
+    /**
+     * The frame colour each colour source gives a cartoon whose main sponsor
+     * is `$sponsor`, for the settings preview.
+     *
+     * @return array{sponsor: string, event: string, custom: string}
+     */
+    public function cartoonFrameColors(?CartoonSponsor $sponsor): array
+    {
+        $custom = $this->cartoonConfig()['frame_color'];
+        $eventColor = $this->hexColorOr($this->primary_color, $custom);
+
+        return [
+            'sponsor' => $this->hexColorOr($sponsor?->brand_color, $eventColor),
             'event' => $eventColor,
-            default => $this->hexColorOr($sponsor?->brand_color, $eventColor),
-        };
+            'custom' => $custom,
+        ];
     }
 
     /**
