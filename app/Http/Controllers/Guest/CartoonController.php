@@ -129,6 +129,7 @@ class CartoonController extends Controller
             'id' => $cartoon->id,
             'status' => $cartoon->isWaiting() ? 'waiting' : $cartoon->status,
             'drawing' => $cartoon->isProcessing(),
+            'drawing_for' => $cartoon->isProcessing() && $cartoon->claimed_at ? (int) $cartoon->claimed_at->diffInSeconds(now()) : 0,
             'ahead' => $cartoon->positionInLine(),
             'image_url' => $cartoon->isDone() ? $cartoon->framed_url : null,
             'thumbnail_url' => $cartoon->isDone() ? $cartoon->thumbnail_url : null,
