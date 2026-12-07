@@ -49,7 +49,9 @@
         .ct-picks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
         .ct-picks-wide { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         .ct-pick { position: relative; display: block; aspect-ratio: 1; border: 2px solid var(--border); border-radius: 12px; background: var(--dark); overflow: hidden; cursor: pointer; transition: border-color .15s, box-shadow .15s; }
-        .ct-picks-wide .ct-pick { aspect-ratio: 2 / 1; }
+        .ct-picks-wide .ct-pick { aspect-ratio: auto; }
+        .ct-pick-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; }
+        .ct-pick .ct-pick-strip img { height: auto; aspect-ratio: 3 / 4; }
         .ct-pick input { position: absolute; opacity: 0; pointer-events: none; }
         .ct-pick img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 24%; filter: grayscale(1); opacity: .4; transition: filter .2s, opacity .2s, transform .3s; }
         .ct-pick:hover img { opacity: .7; }

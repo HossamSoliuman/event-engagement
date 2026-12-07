@@ -5,7 +5,7 @@
     $ctFrameOn = (bool) $ctSettings('frame_enabled');
     $ctFrameSource = $ctSettings('frame_color_source');
     $ctSample = fn (string $style) => asset("images/cartoon/{$style}.jpg");
-    $ctSportSamples = ['alpine' => ['3d', '50% 14%'], 'biathlon' => ['comic', '50% 34%']];
+    $ctSportSamples = ['alpine' => ['3d', 'claymation', 'caricature'], 'biathlon' => ['comic', 'retro_poster', 'paper_cut']];
 
     $ctMain = $sponsors->first(fn ($sponsor) => $sponsor->is_active && $sponsor->canBeMain());
     $ctCo = $sponsors->first(fn ($sponsor) => $sponsor->is_active && $sponsor->canBeCo() && $sponsor->id !== $ctMain?->id);
@@ -30,8 +30,11 @@
                         @foreach (config('cartoon.sports') as $sport => $sportName)
                             <label class="ct-pick">
                                 <input type="checkbox" name="sports[]" value="{{ $sport }}" @checked(in_array($sport, $ctSports, true))>
-                                @php [$ctSportStyle, $ctSportFocus] = $ctSportSamples[$sport] ?? ['caricature', '50% 30%']; @endphp
-                                <img src="{{ $ctSample($ctSportStyle) }}" alt="" loading="lazy" style="object-position: {{ $ctSportFocus }}">
+                                <span class="ct-pick-strip">
+                                    @foreach ($ctSportSamples[$sport] ?? ['caricature'] as $ctSportStyle)
+                                        <img src="{{ $ctSample($ctSportStyle) }}" alt="" loading="lazy">
+                                    @endforeach
+                                </span>
                                 <span class="ct-pick-name">{{ $sportName }}</span>
                                 <span class="ct-pick-mark" aria-hidden="true"><i data-lucide="check" class="lucide-icon"></i></span>
                             </label>
