@@ -4,6 +4,8 @@
     $myCartoons = $myCartoons ?? [];
     $cartoonsLeft = $cartoonsLeft ?? 0;
     $cartoonLimit = $cartoonLimit ?? null;
+    $cartoonPass = $cartoonPass ?? '';
+    $cartoonLimitTexts = $cartoonLimitTexts ?? [];
     $cartoonPrivacy = $privacyUrl !== '#'
         ? fn (string $label) => ' <a href="' . e($privacyUrl) . '" target="_blank" style="color:var(--p);text-decoration:underline;text-underline-offset:2px">' . e($label) . '</a>'
         : fn (string $label) => '';
@@ -42,6 +44,7 @@
             .ct-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
             .ct-thumb.active { border-color: #a855f7; box-shadow: 0 0 0 2px rgba(168, 85, 247, .4); }
             .ct-problem-icon .lucide-icon { color: #f87171 !important; }
+            .ct-hp { position: absolute; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }
         </style>
 
         <div id="ctStart">
@@ -57,6 +60,11 @@
                         <span data-en="or choose a photo from your gallery" data-de="oder ein Foto aus der Galerie wählen">{{ $t('or choose a photo from your gallery', 'oder ein Foto aus der Galerie wählen') }}</span><br>
                         <small style="color:var(--muted);font-size:11px">JPG · PNG · WEBP — max 10MB</small>
                     </p>
+                </div>
+
+                <div class="ct-hp" aria-hidden="true">
+                    <label for="ctContactUrl">Leave this field empty</label>
+                    <input type="text" id="ctContactUrl" name="contact_url" tabindex="-1" autocomplete="off">
                 </div>
 
                 <div class="gdpr-box" id="gdpr-box-cartoon" style="margin-top:14px">
@@ -121,10 +129,8 @@
 <script>
     (() => {
         const STORE_URL = @json(route('cartoon.guest.store', $event->slug));
-        const LIMIT_TEXT = {
-            event_limit: ['All cartoons for this event have been made. Thanks for joining in!', 'Alle Cartoons für dieses Event wurden bereits erstellt. Danke fürs Mitmachen!'],
-            guest_limit: ["You've made all your cartoons. Enjoy them!", 'Du hast alle deine Cartoons erstellt. Viel Spaß damit!'],
-        };
+        const PASS = @json($cartoonPass);
+        const LIMIT_TEXT = @json($cartoonLimitTexts);
         let cartoons = @json($myCartoons);
         let left = @json($cartoonsLeft);
         let limit = @json($cartoonLimit);
@@ -154,7 +160,7 @@
             form.hidden = left === 0;
             limitBox.hidden = left !== 0;
             if (left === 0) {
-                const [en, de] = LIMIT_TEXT[limit] || LIMIT_TEXT.guest_limit;
+                const [en, de] = LIMIT_TEXT[limit] || LIMIT_TEXT.guest_limit || ['', ''];
                 say($('ctLimitText'), en, de);
             }
             say($('ctLeft'), left === 1 ? '1 cartoon left' : `${left} cartoons left`, left === 1 ? 'Noch 1 Cartoon' : `Noch ${left} Cartoons`);
@@ -296,6 +302,8 @@
             const body = new FormData();
             body.append('photo', photo);
             body.append('consent', '1');
+            body.append('pass', PASS);
+            body.append('contact_url', $('ctContactUrl').value);
             try {
                 const response = await fetch(STORE_URL, {
                     method: 'POST',
@@ -310,7 +318,7 @@
                     open(data.cartoon);
                     return;
                 }
-                if (data.reason === 'event_limit' || data.reason === 'guest_limit') {
+                if (data.closes) {
                     left = 0;
                     limit = data.reason;
                     renderLeft();

@@ -23,11 +23,15 @@ class EventPageController extends Controller
         $surveyAnswered = $event->module_survey && $visitorId
             && $event->surveyResponses()->where('visitor_id', $visitorId)->exists();
 
+        $cartoonVisitorId = (string) (request()->attributes->get('visitor_id') ?: $visitorId);
+        $cartoonAllowance = $event->module_cartoon ? CartoonController::allowance($event, $visitorId) : ['left' => 0, 'limit' => null];
         $myCartoons = $event->module_cartoon ? CartoonController::mine($event, $visitorId) : [];
-        $cartoonsLeft = $event->module_cartoon ? CartoonController::cartoonsLeft($event, $visitorId) : 0;
-        $cartoonLimit = $event->module_cartoon ? CartoonController::limitReason($event, $visitorId) : null;
+        $cartoonsLeft = $cartoonAllowance['left'];
+        $cartoonLimit = $cartoonAllowance['limit'];
+        $cartoonPass = $event->module_cartoon && $cartoonVisitorId !== '' ? CartoonController::uploadPass($event, $cartoonVisitorId) : '';
+        $cartoonLimitTexts = $event->module_cartoon ? CartoonController::closingMessages() : [];
 
-        return view('guest.event', compact('event', 'guestSession', 'privacyUrl', 'surveyAnswered', 'myCartoons', 'cartoonsLeft', 'cartoonLimit'));
+        return view('guest.event', compact('event', 'guestSession', 'privacyUrl', 'surveyAnswered', 'myCartoons', 'cartoonsLeft', 'cartoonLimit', 'cartoonPass', 'cartoonLimitTexts'));
     }
 
     public function startSession(Request $request, string $slug)

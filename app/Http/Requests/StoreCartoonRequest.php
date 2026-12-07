@@ -7,6 +7,8 @@ use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * A guest's selfie for the cartoon module, validated like a Foto Bomb photo.
+ * `pass` is the signed upload pass from the guest page and `contact_url` the
+ * hidden honeypot field; the controller checks both.
  */
 class StoreCartoonRequest extends FormRequest
 {
@@ -25,6 +27,8 @@ class StoreCartoonRequest extends FormRequest
         return [
             'photo' => ['required', 'image', 'mimes:jpeg,png,jpg,webp', 'max:10240'],
             'consent' => ['accepted'],
+            'pass' => ['nullable', 'string', 'max:2000'],
+            'contact_url' => ['nullable', 'string', 'max:500'],
         ];
     }
 
