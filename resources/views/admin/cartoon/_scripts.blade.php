@@ -237,9 +237,13 @@
 
                 limits.querySelector('[data-ct-limit-guest]').innerHTML = `Each guest can make ${plural(perGuest, 'cartoon')}`;
                 limits.querySelector('[data-ct-limit-dots]').innerHTML = '<span></span>'.repeat(Math.min(perGuest, 10)) + (perGuest > 10 ? `<em>+${perGuest - 10}</em>` : '');
+                const hourlyCap = Math.max(0, parseInt(field('#ctHourlyLimit').value, 10) || 0);
                 limits.querySelector('[data-ct-limit-event]').innerHTML = eventCap
                     ? `The event stops after ${plural(eventCap, 'cartoon')}`
-                    : 'No limit for the whole event';
+                    : 'Set a cap for the whole event';
+                limits.querySelector('[data-ct-limit-hourly]').innerHTML = hourlyCap
+                    ? `At most ${plural(hourlyCap, 'cartoon')} an hour`
+                    : 'Set a cap per hour';
 
                 const costLine = limits.querySelector('[data-ct-limit-cost]');
                 if (costLine && !Number.isNaN(cost)) {

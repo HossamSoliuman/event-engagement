@@ -207,7 +207,7 @@
             <div class="card">
                 <div class="card-header"><h3><i data-lucide="gauge" class="lucide-icon"></i> Limits</h3></div>
                 <div class="card-body">
-                    <div class="form-row">
+                    <div class="form-row-3">
                         <div class="form-group mb-0">
                             <label class="form-label" for="ctGuestLimit">Per guest</label>
                             <input type="number" class="form-control" name="per_guest_limit" id="ctGuestLimit" min="1" max="50" value="{{ $ctSettings('per_guest_limit') }}">
@@ -215,8 +215,13 @@
                         </div>
                         <div class="form-group mb-0">
                             <label class="form-label" for="ctEventLimit">Whole event</label>
-                            <input type="number" class="form-control" name="event_limit" id="ctEventLimit" min="1" max="100000" value="{{ $ctSettings('event_limit') }}" placeholder="No limit">
+                            <input type="number" class="form-control" name="event_limit" id="ctEventLimit" min="1" max="100000" value="{{ $ctSettings('event_limit') }}" required>
                             @error('event_limit') <div class="form-hint ct-error">{{ $message }}</div> @enderror
+                        </div>
+                        <div class="form-group mb-0">
+                            <label class="form-label" for="ctHourlyLimit">Per hour</label>
+                            <input type="number" class="form-control" name="hourly_limit" id="ctHourlyLimit" min="1" max="10000" value="{{ $ctSettings('hourly_limit') }}" required>
+                            @error('hourly_limit') <div class="form-hint ct-error">{{ $message }}</div> @enderror
                         </div>
                     </div>
 
@@ -229,6 +234,10 @@
                         <div class="ct-limit-row">
                             <i data-lucide="users" class="lucide-icon"></i>
                             <span data-ct-limit-event></span>
+                        </div>
+                        <div class="ct-limit-row">
+                            <i data-lucide="clock" class="lucide-icon"></i>
+                            <span data-ct-limit-hourly></span>
                         </div>
                         @if ($ctCostPerCartoon !== null)
                             <div class="ct-limit-row">
