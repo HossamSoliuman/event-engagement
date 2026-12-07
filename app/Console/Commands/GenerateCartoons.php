@@ -23,6 +23,12 @@ class GenerateCartoons extends Command
             return self::FAILURE;
         }
 
+        if (config('cartoon.paused')) {
+            $this->info('Cartoons are paused (CARTOON_PAUSED).');
+
+            return self::SUCCESS;
+        }
+
         $tally = $this->generatePendingCartoons(fn (string $line) => $this->line($line));
 
         $this->info(sprintf('%d done, %d failed, %d to try again.', $tally['done'], $tally['failed'], $tally['retried']));

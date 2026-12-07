@@ -46,7 +46,7 @@ trait GeneratesCartoons
         $this->releaseStuckCartoons();
 
         while (microtime(true) - $startedAt < $budget) {
-            if (! Cartoon::query()->where('status', Cartoon::STATUS_PENDING)->exists()) {
+            if (! Cartoon::query()->claimable()->exists()) {
                 break;
             }
 
@@ -136,7 +136,7 @@ trait GeneratesCartoons
     }
 
     /**
-     * Claims the oldest pending cartoon (admin tests first) when fewer than the
+     * Claims the oldest claimable cartoon (admin tests first) when fewer than the
      * configured number are in flight across every generator run.
      */
     private function claimNextCartoon(): ?Cartoon
@@ -150,7 +150,7 @@ trait GeneratesCartoons
                 }
 
                 $next = Cartoon::query()
-                    ->where('status', Cartoon::STATUS_PENDING)
+                    ->claimable()
                     ->orderByDesc('is_test')
                     ->orderBy('id')
                     ->first();
