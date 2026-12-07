@@ -539,8 +539,8 @@ class Event extends Model
             'per_guest_limit' => 3,
             'event_limit' => null,
             'send_to_foto_queue' => false,
-            'consent_text_en' => 'I agree that my photo is sent to OpenAI to create my cartoon.',
-            'consent_text_de' => 'Ich bin einverstanden, dass mein Foto zur Erstellung meines Cartoons an OpenAI gesendet wird.',
+            'consent_text_en' => 'I agree that my photo is sent to an AI service to create my cartoon.',
+            'consent_text_de' => 'Ich bin einverstanden, dass mein Foto zur Erstellung meines Cartoons an einen KI-Dienst gesendet wird.',
         ];
     }
 
