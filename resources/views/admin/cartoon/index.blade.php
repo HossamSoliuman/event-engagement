@@ -37,7 +37,7 @@
     @unless ($hasApiKey)
         <div class="alert alert-error mb-3">
             <i data-lucide="key-round" class="lucide-icon"></i>
-            OPENAI_API_KEY is not set on this server, so no cartoon can be generated.
+            Cartoon generation isn't set up on this server yet, so no cartoon can be made.
         </div>
     @endunless
 
