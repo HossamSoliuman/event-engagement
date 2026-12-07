@@ -38,7 +38,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 class CartoonController extends Controller
 {
     /** Reasons that close the upload form on the guest page; the others only turn one try away. */
-    private const CLOSING_REASONS = ['paused', 'not_started', 'ended', 'daily_limit', 'spend_limit', 'event_limit', 'refused_photos', 'guest_limit'];
+    private const CLOSING_REASONS = ['paused', 'daily_limit', 'spend_limit', 'event_limit', 'refused_photos', 'guest_limit'];
 
     /** Refusals that tell the admins a cap was hit. */
     private const ALERTING_REASONS = ['event_limit', 'daily_limit', 'spend_limit'];
@@ -46,8 +46,6 @@ class CartoonController extends Controller
     /** @var array<string, array{0: string, 1: string}> */
     private const MESSAGES = [
         'paused' => ['Cartoons are taking a short break. Please check back later.', 'Die Cartoons machen gerade eine kurze Pause. Schau später wieder vorbei.'],
-        'not_started' => ['Cartoons open when the event starts. See you there!', 'Die Cartoons starten mit dem Event. Bis gleich!'],
-        'ended' => ['Cartoons for this event are closed. Thanks for joining in!', 'Die Cartoons für dieses Event sind beendet. Danke fürs Mitmachen!'],
         'event_limit' => ['All cartoons for this event have been made. Thanks for joining in!', 'Alle Cartoons für dieses Event wurden bereits erstellt. Danke fürs Mitmachen!'],
         'guest_limit' => ["You've made all your cartoons. Enjoy them!", 'Du hast alle deine Cartoons erstellt. Viel Spaß damit!'],
         'refused_photos' => ["Your photos couldn't be turned into cartoons, so no more uploads are possible. Thanks for trying!", 'Aus deinen Fotos konnten keine Cartoons werden, daher sind keine weiteren Uploads möglich. Danke fürs Ausprobieren!'],

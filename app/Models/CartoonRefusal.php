@@ -20,8 +20,6 @@ class CartoonRefusal extends Model
     /** What each reason means, for the admin page. */
     public const REASONS = [
         'paused' => 'Paused',
-        'not_started' => 'Before the event',
-        'ended' => 'After the event',
         'daily_limit' => 'Daily cap',
         'spend_limit' => 'Daily spend cap',
         'event_limit' => 'Event cap',

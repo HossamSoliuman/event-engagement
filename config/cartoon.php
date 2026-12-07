@@ -71,9 +71,6 @@ return [
     /** Guest cartoons waiting per event before new uploads have to wait. */
     'queue_limit' => (int) env('CARTOON_QUEUE_LIMIT', 20),
 
-    /** Minutes before the event starts and after it ends that guests can still upload. */
-    'window_margin' => 120,
-
     /** Hours the upload pass in a loaded guest page stays valid. */
     'upload_pass_hours' => 24,
 

@@ -533,13 +533,10 @@ class Event extends Model
     public function cartoonClosedReason(): ?string
     {
         $config = $this->cartoonConfig();
-        $margin = (int) config('cartoon.window_margin');
         $guestCartoons = fn () => $this->cartoons()->guest();
 
         return match (true) {
             (bool) config('cartoon.paused') => 'paused',
-            $this->starts_at !== null && now()->lt($this->starts_at->copy()->subMinutes($margin)) => 'not_started',
-            $this->ends_at !== null && now()->gt($this->ends_at->copy()->addMinutes($margin)) => 'ended',
             Cartoon::dailyLimitReached() => 'daily_limit',
             Cartoon::dailySpendLimitReached() => 'spend_limit',
             $guestCartoons()->counted()->count() >= $config['event_limit'] => 'event_limit',

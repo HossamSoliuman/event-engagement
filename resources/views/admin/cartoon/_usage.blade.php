@@ -1,9 +1,6 @@
 @php
-    $usageHours = rtrim(rtrim(number_format(config('cartoon.window_margin') / 60, 1), '0'), '.');
     $usageClosedText = match ($usage['closed']) {
         'paused' => "Cartoons are paused on this server, so guests can't send photos.",
-        'not_started' => "The event hasn't started yet. Guests can send photos from {$usageHours} hours before it starts.",
-        'ended' => "The event ended more than {$usageHours} hours ago, so guests can't send photos. Move its end time on the event page to reopen cartoons.",
         'daily_limit' => "Today's cap of " . number_format($usage['today_cap']) . ' cartoons across all events is reached. Guests can send photos again tomorrow.',
         'spend_limit' => "Today's spend cap is reached. Guests can send photos again tomorrow.",
         'event_limit' => 'All ' . number_format($usage['event_cap']) . ' cartoons of this event are used. Raise the event cap under Settings to let guests continue.',
