@@ -200,6 +200,84 @@
         })();
 
         (() => {
+            const form = document.querySelector('[data-ct-settings]');
+            if (!form) {
+                return;
+            }
+            const field = selector => form.querySelector(selector);
+            const frame = field('[data-ct-frame-preview]');
+            const phone = field('[data-ct-phone]');
+            const limits = field('[data-ct-limits]');
+            const money = amount => '$' + amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            const plural = (count, word) => `<strong>${count.toLocaleString('en-US')}</strong> ${word}${count === 1 ? '' : 's'}`;
+
+            function frameColor() {
+                const source = field('[data-ct-frame-source]:checked')?.value;
+                const custom = field('#ctFrameColor').value.trim();
+                if (source === 'custom') {
+                    return /^#(?:[0-9a-f]{3}){1,2}$/i.test(custom) ? custom : frame.dataset.colorEvent;
+                }
+                return source === 'event' ? frame.dataset.colorEvent : frame.dataset.colorSponsor;
+            }
+
+            function renderPhone() {
+                const lang = phone.dataset.lang;
+                phone.querySelectorAll('[data-ct-phone-lang]').forEach(button => {
+                    button.classList.toggle('active', button.dataset.ctPhoneLang === lang);
+                    button.setAttribute('aria-pressed', button.dataset.ctPhoneLang === lang ? 'true' : 'false');
+                });
+                phone.querySelectorAll('[data-en]').forEach(text => text.textContent = text.dataset[lang]);
+                phone.querySelector('[data-ct-consent-text]').textContent = field(`[data-ct-consent="${lang}"]`).value.trim();
+            }
+
+            function renderLimits() {
+                const perGuest = Math.max(1, parseInt(field('#ctGuestLimit').value, 10) || 1);
+                const eventCap = Math.max(0, parseInt(field('#ctEventLimit').value, 10) || 0);
+                const cost = parseFloat(limits.dataset.cost);
+
+                limits.querySelector('[data-ct-limit-guest]').innerHTML = `Each guest can make ${plural(perGuest, 'cartoon')}`;
+                limits.querySelector('[data-ct-limit-dots]').innerHTML = '<span></span>'.repeat(Math.min(perGuest, 10)) + (perGuest > 10 ? `<em>+${perGuest - 10}</em>` : '');
+                limits.querySelector('[data-ct-limit-event]').innerHTML = eventCap
+                    ? `The event stops after ${plural(eventCap, 'cartoon')}`
+                    : 'No limit for the whole event';
+
+                const costLine = limits.querySelector('[data-ct-limit-cost]');
+                if (costLine && !Number.isNaN(cost)) {
+                    costLine.innerHTML = `About <strong>${money(cost)}</strong> per cartoon`
+                        + (eventCap ? `, up to <strong>${money(cost * eventCap)}</strong> for the event` : '');
+                }
+            }
+
+            function render() {
+                frame.classList.toggle('is-bare', !field('[data-ct-frame-toggle]').checked);
+                frame.style.setProperty('--ct-frame', frameColor());
+                field('[data-ct-fp-co]').hidden = !field('[data-ct-co-toggle]').checked;
+                field('[data-ct-bubble-preview]').classList.toggle('is-off', !field('[data-ct-bubble-toggle]').checked);
+                field('[data-ct-flow]').classList.toggle('is-off', !field('[data-ct-queue-toggle]').checked);
+                renderPhone();
+                renderLimits();
+            }
+
+            phone.addEventListener('click', event => {
+                const button = event.target.closest('[data-ct-phone-lang]');
+                if (button) {
+                    phone.dataset.lang = button.dataset.ctPhoneLang;
+                    renderPhone();
+                }
+            });
+            form.addEventListener('focusin', event => {
+                const consent = event.target.closest('[data-ct-consent]');
+                if (consent && phone.dataset.lang !== consent.dataset.ctConsent) {
+                    phone.dataset.lang = consent.dataset.ctConsent;
+                    renderPhone();
+                }
+            });
+            document.addEventListener('input', event => form.contains(event.target) && render());
+            form.addEventListener('change', render);
+            render();
+        })();
+
+        (() => {
             const list = document.querySelector('.ct-sponsor-list');
             if (!list) {
                 return;
