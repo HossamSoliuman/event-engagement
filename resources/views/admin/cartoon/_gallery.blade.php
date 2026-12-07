@@ -4,7 +4,7 @@
 @endphp
 
 <div class="card mb-3 ct-section" id="ct-gallery">
-    <div class="card-header">
+    <div class="card-header ct-gallery-head">
         <h3><i data-lucide="images" class="lucide-icon"></i> Gallery</h3>
         <div class="ct-filters">
             @foreach ($ctFilterNames as $filter => $filterName)
@@ -15,10 +15,16 @@
     </div>
     <div class="card-body">
         @if ($gallery->isEmpty())
-            <div class="empty-state" style="padding:24px">
+            <div class="empty-state" style="padding:32px 24px">
                 <div class="empty-icon"><i data-lucide="images" class="lucide-icon"></i></div>
                 <h3>No cartoons here yet</h3>
                 <p>Guest cartoons show up here as soon as they are uploaded.</p>
+                @if ($routePrefix === 'admin.' && $galleryFilter === 'all')
+                    <div class="ct-empty-actions">
+                        <button type="button" class="btn btn-secondary btn-sm" data-ct-go="sponsors"><i data-lucide="badge-check" class="lucide-icon"></i> Set Up Sponsors</button>
+                        <button type="button" class="btn btn-secondary btn-sm" data-ct-go="test"><i data-lucide="flask-conical" class="lucide-icon"></i> Run a Test</button>
+                    </div>
+                @endif
             </div>
         @else
             <div class="ct-grid">

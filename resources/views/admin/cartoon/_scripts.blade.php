@@ -1,4 +1,4 @@
-{{-- Cartoon console behaviour: status polling for cards in line, plus the admin-only sponsor tools. --}}
+{{-- Cartoon console behaviour: status polling for cards in line, plus the admin-only tabs, dialogs, settings and sponsor tools. --}}
 @push('scripts')
     <script>
         (() => {
@@ -40,15 +40,125 @@
             }
         })();
 
+        (() => {
+            const tabs = [...document.querySelectorAll('[data-ct-tab]')];
+            if (!tabs.length) {
+                return;
+            }
+            const panels = [...document.querySelectorAll('[data-ct-panel]')];
+
+            function activate(name) {
+                tabs.forEach(tab => {
+                    const active = tab.dataset.ctTab === name;
+                    tab.classList.toggle('active', active);
+                    tab.setAttribute('aria-selected', active ? 'true' : 'false');
+                    tab.tabIndex = active ? 0 : -1;
+                });
+                panels.forEach(panel => panel.hidden = panel.dataset.ctPanel !== name);
+            }
+
+            function show(name) {
+                activate(name);
+                history.replaceState(null, '', `#ct-${name}`);
+            }
+
+            function follow() {
+                const id = decodeURIComponent(location.hash.slice(1));
+                const target = id ? document.getElementById(id) : null;
+                const panel = target?.closest('[data-ct-panel]');
+                if (!panel) {
+                    return;
+                }
+                activate(panel.dataset.ctPanel);
+                if (target.parentElement === panel) {
+                    return;
+                }
+                requestAnimationFrame(() => {
+                    target.scrollIntoView({ block: 'center' });
+                    target.classList.add('ct-flash');
+                    setTimeout(() => target.classList.remove('ct-flash'), 1700);
+                });
+            }
+
+            tabs.forEach(tab => tab.addEventListener('click', () => show(tab.dataset.ctTab)));
+
+            document.querySelector('.ct-tabs').addEventListener('keydown', event => {
+                const index = tabs.indexOf(document.activeElement);
+                if (index < 0 || !['ArrowLeft', 'ArrowRight'].includes(event.key)) {
+                    return;
+                }
+                const next = tabs[(index + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length];
+                next.focus();
+                show(next.dataset.ctTab);
+            });
+
+            document.addEventListener('click', event => {
+                const go = event.target.closest('[data-ct-go]');
+                if (go) {
+                    show(go.dataset.ctGo);
+                    document.querySelector('.ct-tabs').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+                }
+            });
+
+            window.addEventListener('hashchange', follow);
+            follow();
+        })();
+
+        (() => {
+            let pressedOn = null;
+
+            document.addEventListener('click', event => {
+                const opener = event.target.closest('[data-ct-open]');
+                const dialog = opener ? document.getElementById(opener.dataset.ctOpen) : null;
+                if (dialog) {
+                    dialog.showModal();
+                    dialog.querySelector('.form-control')?.focus();
+                    return;
+                }
+                event.target.closest('[data-ct-close]')?.closest('dialog')?.close();
+            });
+
+            document.querySelectorAll('.ct-modal').forEach(dialog => {
+                dialog.addEventListener('mousedown', event => pressedOn = event.target);
+                dialog.addEventListener('click', event => {
+                    if (event.target === dialog && pressedOn === dialog) {
+                        dialog.close();
+                    }
+                });
+            });
+
+            const reopen = document.querySelector('.ct-modal[data-ct-autoopen]');
+            if (reopen) {
+                document.querySelector('[data-ct-tab="sponsors"]')?.click();
+                reopen.showModal();
+            }
+        })();
+
         document.addEventListener('input', event => {
             const picker = event.target.closest('input[type="color"][data-ct-target]');
             if (picker) {
                 document.getElementById(picker.dataset.ctTarget).value = picker.value;
+                return;
+            }
+            const text = event.target.closest('.ct-color input[type="text"]');
+            if (text && /^#[0-9a-f]{6}$/i.test(text.value)) {
+                text.parentElement.querySelector('input[type="color"]').value = text.value.toLowerCase();
             }
         });
 
         document.addEventListener('change', event => {
-            const box = event.target.closest('[data-ct-placements] input[type="checkbox"]');
+            const field = event.target;
+            if (field.matches('[data-ct-role]')) {
+                field.form.querySelector('[data-ct-placement-group]').hidden = field.value === @json(\App\Models\CartoonSponsor::ROLE_CO);
+            }
+            if (field.matches('[data-ct-frame-toggle]')) {
+                field.form.querySelector('[data-ct-frame-options]').hidden = !field.checked;
+            }
+            if (field.matches('[data-ct-frame-source]')) {
+                field.form.querySelector('[data-ct-custom-color]').hidden = field.value !== 'custom';
+            }
+
+            const box = field.closest('[data-ct-placements] input[type="checkbox"]');
             if (!box || !box.checked) {
                 return;
             }
@@ -60,19 +170,34 @@
             }
         });
 
-        function ctToggleAdd() {
-            const form = document.getElementById('ctAddSponsor');
-            if (form) {
-                form.style.display = form.style.display === 'none' ? '' : 'none';
+        document.addEventListener('click', event => {
+            const bulk = event.target.closest('[data-ct-check-all], [data-ct-check-none]');
+            if (!bulk) {
+                return;
             }
-        }
+            const checked = bulk.hasAttribute('data-ct-check-all');
+            const boxes = bulk.closest('form').querySelectorAll(`input[name="${bulk.dataset.ctCheckAll ?? bulk.dataset.ctCheckNone}"]`);
+            boxes.forEach(box => box.checked = checked);
+            boxes[0]?.dispatchEvent(new Event('change', { bubbles: true }));
+        });
 
-        function ctToggleEdit(id) {
-            const form = document.getElementById(`ct-edit-${id}`);
-            if (form) {
-                form.style.display = form.style.display === 'none' ? '' : 'none';
+        (() => {
+            const form = document.querySelector('[data-ct-settings]');
+            if (!form) {
+                return;
             }
-        }
+            const note = form.querySelector('[data-ct-dirty-note]');
+            const snapshot = () => new URLSearchParams(new FormData(form)).toString();
+            const saved = form.hasAttribute('data-ct-start-dirty') ? null : snapshot();
+            const check = () => {
+                const dirty = snapshot() !== saved;
+                note.hidden = !dirty;
+                form.classList.toggle('is-dirty', dirty);
+            };
+            form.addEventListener('input', check);
+            form.addEventListener('change', check);
+            check();
+        })();
 
         (() => {
             const list = document.querySelector('.ct-sponsor-list');
