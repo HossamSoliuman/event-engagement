@@ -57,8 +57,8 @@ Route::get('/e/{slug}/clash/status', [GuestFanClashController::class, 'status'])
 Route::post('/e/{slug}/clash/tap', [GuestFanClashController::class, 'tap'])->name('fanclash.guest.tap');
 Route::post('/e/{slug}/survey', [GuestSurveyController::class, 'submit'])->name('survey.guest.submit');
 Route::post('/e/{slug}/cartoon', [GuestCartoonController::class, 'store'])->middleware('throttle:cartoon-uploads')->name('cartoon.guest.store');
-Route::get('/e/{slug}/cartoon/{cartoon}/status', [GuestCartoonController::class, 'status'])->whereNumber('cartoon')->name('cartoon.guest.status');
-Route::get('/e/{slug}/cartoon/{cartoon}/download', [GuestCartoonController::class, 'download'])->whereNumber('cartoon')->name('cartoon.guest.download');
+Route::get('/e/{slug}/cartoon/{cartoon}/status', [GuestCartoonController::class, 'status'])->whereNumber('cartoon')->middleware('throttle:cartoon-reads')->name('cartoon.guest.status');
+Route::get('/e/{slug}/cartoon/{cartoon}/download', [GuestCartoonController::class, 'download'])->whereNumber('cartoon')->middleware('throttle:cartoon-reads')->name('cartoon.guest.download');
 
 Route::get('/screen/{slug}', [VidiwallController::class, 'show'])->middleware('track.view:vidiwall')->name('vidiwall.show');
 Route::get('/screen/{slug}/feed', [VidiwallController::class, 'feed'])->name('vidiwall.feed');
