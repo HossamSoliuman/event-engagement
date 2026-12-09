@@ -395,11 +395,12 @@
             shownId = cartoon.id;
             if (cartoon.status === 'done') {
                 if (reveal) {
+                    clearInterval(tickTimer);
                     setProgress(100);
                     try {
                         const preload = new Image();
                         preload.src = cartoon.image_url;
-                        await preload.decode();
+                        await Promise.race([preload.decode(), new Promise(resolve => setTimeout(resolve, 2000))]);
                     } catch {
                         // Show it anyway; the result screen has its own loading state.
                     }
