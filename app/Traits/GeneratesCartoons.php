@@ -30,6 +30,9 @@ trait GeneratesCartoons
     /** @var (callable(string): void)|null */
     private $cartoonReporter = null;
 
+    /** Set when the generator should claim nothing more; calls already sent still finish. */
+    protected bool $stopClaimingCartoons = false;
+
     /**
      * Generates until nothing is pending or the runtime budget is used up.
      * Calls already sent when the budget runs out still finish.
@@ -45,7 +48,7 @@ trait GeneratesCartoons
 
         $this->releaseStuckCartoons();
 
-        while (microtime(true) - $startedAt < $budget) {
+        while (! $this->stopClaimingCartoons && microtime(true) - $startedAt < $budget) {
             if (! Cartoon::query()->claimable()->exists()) {
                 break;
             }
@@ -96,7 +99,7 @@ trait GeneratesCartoons
         $sent = 0;
 
         $requests = function () use (&$claimed, &$sent, $startedAt, $budget) {
-            while (microtime(true) - $startedAt < $budget && ! $this->cartoonRateLimitWait()) {
+            while (! $this->stopClaimingCartoons && microtime(true) - $startedAt < $budget && ! $this->cartoonRateLimitWait()) {
                 $cartoon = $this->claimNextCartoon();
 
                 if ($cartoon === null) {
