@@ -38,7 +38,7 @@ class DashboardController extends Controller
         ];
 
         // Recent activity
-        $recentActivity = ActivityLog::with('user', 'event')
+        $recentActivity = ActivityLog::visible()->with('user', 'event')
             ->latest()->limit(7)->get();
 
         $hourExpr = DB::getDriverName() === 'sqlite' ? "strftime('%H', created_at)" : 'HOUR(created_at)';
