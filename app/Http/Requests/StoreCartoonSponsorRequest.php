@@ -3,8 +3,10 @@
 namespace App\Http\Requests;
 
 use App\Models\CartoonSponsor;
+use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Validation\Rule;
 
 class StoreCartoonSponsorRequest extends FormRequest
@@ -23,7 +25,7 @@ class StoreCartoonSponsorRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:100'],
-            'logo' => [$this->logoRequirement(), 'image', 'mimes:png,jpg,jpeg,webp', 'max:5120'],
+            'logo' => ['bail', $this->logoRequirement(), 'image', 'mimes:png,jpg,jpeg,webp', 'max:5120', $this->visibleLogo(...)],
             'brand_color' => ['nullable', 'string', 'regex:/^#[0-9a-fA-F]{6}$/'],
             'role' => ['required', Rule::in(array_keys(CartoonSponsor::ROLES))],
             'placements' => ['required', 'array', 'min:1'],
@@ -74,6 +76,27 @@ class StoreCartoonSponsorRequest extends FormRequest
             'share' => $this->integer('share'),
             'is_active' => $this->boolean('is_active'),
         ];
+    }
+
+    /**
+     * Refuses a logo that would not show on its card, like white on white. A
+     * file that can't be read is left to the controller, which reports it.
+     */
+    protected function visibleLogo(string $attribute, mixed $value, Closure $fail): void
+    {
+        if (! $value instanceof UploadedFile) {
+            return;
+        }
+
+        try {
+            $blank = CartoonSponsor::isBlankLogo($value->getRealPath());
+        } catch (\Throwable) {
+            return;
+        }
+
+        if ($blank) {
+            $fail('This logo is all one colour, so it would not be visible. Upload a transparent PNG, or a version with a coloured background.');
+        }
     }
 
     protected function logoRequirement(): string
