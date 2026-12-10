@@ -47,6 +47,12 @@ class CartoonSponsor extends Model
     /** A corner colour this dark (R+G+B) means a transparent logo was flattened onto black. */
     private const BLACK_BACKGROUND_LIMIT = 90;
 
+    /** The card a white or very light transparent logo sits on, where a white card would hide it. */
+    private const LIGHT_LOGO_CARD = '#1f2937';
+
+    /** Longest edge of the copy a logo's colours are counted on. */
+    private const SAMPLE_EDGE = 400;
+
     protected $fillable = [
         'event_id',
         'name',
@@ -132,6 +138,20 @@ class CartoonSponsor extends Model
     }
 
     /**
+     * Whether the logo is a light one that needs the dark background it comes on.
+     */
+    public function hasDarkCard(): bool
+    {
+        if (! $this->card_color) {
+            return false;
+        }
+
+        [$red, $green, $blue] = sscanf($this->card_color, '#%02x%02x%02x');
+
+        return $red + $green + $blue < 240;
+    }
+
+    /**
      * What the admin list shows for the placements: their names, or "Frame only".
      */
     public function placementSummary(): string
@@ -155,8 +175,9 @@ class CartoonSponsor extends Model
 
     /**
      * The logo every cartoon reuses: trimmed, flattened onto its card colour and
-     * stored as PNG. A transparent logo goes onto white; a transparent logo that
-     * arrived flattened onto black (WhatsApp does this) is put back onto white.
+     * stored as PNG. A transparent logo goes onto white, or onto a dark card when
+     * it is white itself; a transparent logo that arrived flattened onto black
+     * (WhatsApp does this) is put back onto white unless that would hide it.
      * The brand colour is taken from the logo unless the admin set one.
      *
      * @param  string|null  $localPath  the logo as a local file, when it was just uploaded
@@ -212,8 +233,8 @@ class CartoonSponsor extends Model
 
         if ($transparent) {
             $logo->trim('transparent');
-            $logo = Image::canvas($logo->width(), $logo->height(), '#ffffff')->insert($logo);
-            $cardColor = '#ffffff';
+            $cardColor = self::hasLightOutline($logo) ? self::LIGHT_LOGO_CARD : '#ffffff';
+            $logo = Image::canvas($logo->width(), $logo->height(), $cardColor)->insert($logo);
         } else {
             $logo->trim('top-left', null, 12);
             $cardColor = self::solidEdgeColor($logo) ?? sprintf('#%02x%02x%02x', $corner[0], $corner[1], $corner[2]);
@@ -227,11 +248,104 @@ class CartoonSponsor extends Model
         [$red, $green, $blue] = sscanf($cardColor, '#%02x%02x%02x');
 
         if ($red + $green + $blue < self::BLACK_BACKGROUND_LIMIT) {
-            self::blackBackgroundToWhite($logo->getCore());
-            $cardColor = '#ffffff';
+            $onWhite = clone $logo;
+            self::blackBackgroundToWhite($onWhite->getCore());
+
+            if (self::visibleShare($onWhite, '#ffffff') >= self::visibleShare($logo, $cardColor) * 0.6) {
+                $logo = $onWhite;
+                $cardColor = '#ffffff';
+            }
         }
 
         return ['image' => $logo, 'card_color' => $cardColor];
+    }
+
+    /**
+     * Whether nothing of a logo would show, as with a white logo in a white
+     * file. A transparent logo always gets a card it shows on.
+     */
+    public static function isBlankLogo(string $source): bool
+    {
+        $logo = Image::make($source);
+        $corner = $logo->pickColor(2, 2, 'array');
+
+        if (($corner[3] ?? 1) < 0.5) {
+            return false;
+        }
+
+        return self::visibleShare($logo, sprintf('#%02x%02x%02x', $corner[0], $corner[1], $corner[2])) < 0.001;
+    }
+
+    /**
+     * The share of a flattened logo's pixels that stand out from its card.
+     */
+    private static function visibleShare(InterventionImage $logo, string $cardColor): float
+    {
+        [$cardRed, $cardGreen, $cardBlue] = sscanf($cardColor, '#%02x%02x%02x');
+        $gd = self::sampleOf($logo);
+        $width = imagesx($gd);
+        $height = imagesy($gd);
+        $visible = 0;
+
+        for ($x = 0; $x < $width; $x++) {
+            for ($y = 0; $y < $height; $y++) {
+                $rgb = imagecolorat($gd, $x, $y);
+                $difference = abs((($rgb >> 16) & 255) - $cardRed) + abs((($rgb >> 8) & 255) - $cardGreen) + abs(($rgb & 255) - $cardBlue);
+                $visible += $difference > 60 ? 1 : 0;
+            }
+        }
+
+        return $visible / ($width * $height);
+    }
+
+    /**
+     * Whether a transparent logo would vanish on a white card: its outline is
+     * light more than dark. Only pixels touching the background count, so white
+     * letters inside a coloured badge keep their white card.
+     */
+    private static function hasLightOutline(InterventionImage $logo): bool
+    {
+        $gd = self::sampleOf($logo);
+        $width = imagesx($gd);
+        $height = imagesy($gd);
+        $isBackground = fn (int $x, int $y): bool => $x < 0 || $y < 0 || $x >= $width || $y >= $height
+            || ((imagecolorat($gd, $x, $y) >> 24) & 127) > 63;
+        $outline = 0;
+        $light = 0;
+        $dark = 0;
+
+        for ($x = 0; $x < $width; $x++) {
+            for ($y = 0; $y < $height; $y++) {
+                if ($isBackground($x, $y)) {
+                    continue;
+                }
+
+                if (! $isBackground($x - 1, $y) && ! $isBackground($x + 1, $y) && ! $isBackground($x, $y - 1) && ! $isBackground($x, $y + 1)) {
+                    continue;
+                }
+
+                $rgb = imagecolorat($gd, $x, $y);
+                $channels = [($rgb >> 16) & 255, ($rgb >> 8) & 255, $rgb & 255];
+                $outline++;
+                $light += min($channels) >= 200 ? 1 : 0;
+                $dark += max($channels) <= 90 ? 1 : 0;
+            }
+        }
+
+        return $light > $dark && $light > $outline * 0.2;
+    }
+
+    /**
+     * A small copy of a logo for counting its colours.
+     */
+    private static function sampleOf(InterventionImage $logo): \GdImage
+    {
+        $sample = (clone $logo)->resize(self::SAMPLE_EDGE, self::SAMPLE_EDGE, function ($constraint) {
+            $constraint->aspectRatio();
+            $constraint->upsize();
+        });
+
+        return $sample->getCore();
     }
 
     /**
