@@ -512,6 +512,10 @@ class Cartoon extends Model
         if ($drawsLogo) {
             $placement = config("cartoon.placements.{$this->placement}.prompt");
             $sentences[] = "Show the logo from the second image on {$placement}, reproduced exactly with the same shape, colours and lettering.";
+
+            if ($this->mainSponsor?->hasDarkCard()) {
+                $sentences[] = 'Keep that logo on the dark background it has in the second image, so it stays readable.';
+            }
         }
 
         if ($hasBubble) {
