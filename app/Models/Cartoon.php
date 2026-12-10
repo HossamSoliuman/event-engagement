@@ -558,7 +558,7 @@ class Cartoon extends Model
      * - the least-used scene that can show one of the sponsor's placements,
      * - one placement both allow (or frame only),
      * - a co-sponsor by share among the other active co-sponsors, and
-     * - a speech bubble from the scene when bubbles are on.
+     * - the scene's least-used speech bubble when bubbles are on.
      * An admin test can fix the sponsor, placement, style and scene.
      *
      * @param  array{main_sponsor_id?: int|null, placement?: string|null, style?: string|null, scene?: string|null}  $choice
@@ -622,9 +622,16 @@ class Cartoon extends Model
             ? self::pickByShare($active->filter(fn (CartoonSponsor $sponsor) => $sponsor->canBeCo() && $sponsor->id !== $main?->id))
             : null;
 
-        $bubble = $config['bubbles_enabled'] && $scene['bubbles'] !== []
-            ? $scene['bubbles'][array_rand($scene['bubbles'])]
-            : null;
+        $bubble = null;
+
+        if ($config['bubbles_enabled'] && $scene['bubbles'] !== []) {
+            $bubbleCounts = $event->cartoons()->counted()->whereIn('bubble', $scene['bubbles'])
+                ->selectRaw('bubble, COUNT(*) as total')->groupBy('bubble')->toBase()->pluck('total', 'bubble');
+
+            $bubble = self::leastUsed(collect($scene['bubbles'])
+                ->mapWithKeys(fn (string $text) => [$text => (int) ($bubbleCounts[$text] ?? 0)])
+                ->all());
+        }
 
         return [
             'sport' => $sport,
