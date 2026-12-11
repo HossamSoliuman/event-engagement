@@ -37,7 +37,7 @@ class EventList extends Component
         'cartoon' => 'AI Cartoon',
     ];
 
-    #[Url(as: 'show', history: true, except: 'last10')]
+    #[Url(as: 'show', except: 'last10')]
     public string $filter = 'last10';
 
     #[Url(as: 'q', except: '')]

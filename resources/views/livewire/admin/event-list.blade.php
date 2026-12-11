@@ -1,4 +1,4 @@
-<div class="el" x-data="eventList" x-on:event-list-changed.window="notify($event.detail)">
+<div class="el" x-data="eventList" x-bind:class="{ 'has-selection': selected.length }" x-on:event-list-changed.window="notify($event.detail)">
     <div class="el-toolbar">
         <div class="el-filters" role="group" aria-label="Events to show">
             @foreach ($filters as $key => $label)
@@ -95,27 +95,29 @@
                         @endforeach
                     </div>
 
+                    @php
+                        $photos = $event->foto_uploads_count + $event->archived_foto_uploads_count;
+                        $entries = $event->lottery_entries_count + $event->memberships_count;
+                    @endphp
                     <div class="el-meta">
-                    <div class="el-c-num">
-                        <b>{{ number_format($event->foto_uploads_count + $event->archived_foto_uploads_count) }}</b><span class="el-unit">photos</span>
-                        @if ($event->pending_count > 0)
-                            <a href="{{ route('admin.fotos.index', $event) }}" class="el-pending" title="{{ $event->pending_count }} waiting for approval">{{ $event->pending_count }} new</a>
-                        @endif
-                    </div>
-                    <div class="el-c-num"><b>{{ number_format($event->lottery_entries_count + $event->memberships_count) }}</b><span class="el-unit">entries</span></div>
-                    <div class="el-c-num"><b>{{ number_format($event->votes_count) }}</b><span class="el-unit">votes</span></div>
-
-                    <div class="el-c-date">
-                        @if ($event->dateRange())
-                            <span>{{ $event->dateRange() }}</span>
-                            @if (! $event->isArchived() && $event->hasEnded())
-                                <span class="el-ended">Ended</span>
+                        <div class="el-c-num {{ $photos ? '' : 'is-zero' }}">
+                            <b>{{ number_format($photos) }}</b><span class="el-unit">photos</span>
+                            @if ($event->pending_count > 0)
+                                <a href="{{ route('admin.fotos.index', $event) }}" class="el-pending" title="{{ $event->pending_count }} waiting for approval">{{ $event->pending_count }} new</a>
                             @endif
-                        @else
-                            <span class="text-muted">Created {{ $event->created_at->format('j M Y') }}</span>
-                        @endif
-                    </div>
-
+                        </div>
+                        <div class="el-c-num {{ $entries ? '' : 'is-zero' }}"><b>{{ number_format($entries) }}</b><span class="el-unit">entries</span></div>
+                        <div class="el-c-num {{ $event->votes_count ? '' : 'is-zero' }}"><b>{{ number_format($event->votes_count) }}</b><span class="el-unit">votes</span></div>
+                        <div class="el-c-date">
+                            @if ($event->dateRange())
+                                <span>{{ $event->dateRange() }}</span>
+                                @if (! $event->isArchived() && $event->hasEnded())
+                                    <span class="el-ended">Ended</span>
+                                @endif
+                            @else
+                                <span class="text-muted">Created {{ $event->created_at->format('j M Y') }}</span>
+                            @endif
+                        </div>
                     </div>
 
                     <div class="el-actions" x-data="eventMenu" x-bind:class="{ 'is-open': open }" x-on:keydown.escape="close()" x-on:click.outside="open = false">

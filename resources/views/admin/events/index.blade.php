@@ -23,6 +23,7 @@
         .el-search-clear:hover { color: var(--text); background: rgba(255, 255, 255, .06); }
 
         /* List */
+        .el.has-selection { padding-bottom: 72px; }
         .el-list { transition: opacity .15s; }
         .el-list.is-loading { opacity: .5; }
         .el-row { position: relative; display: grid; grid-template-columns: 18px minmax(0, 1fr) 150px 62px 56px 56px 148px 170px; align-items: center; gap: 16px; min-height: 68px; padding: 10px 18px; border-bottom: 1px solid rgba(255, 255, 255, .05); transition: background .15s; }
@@ -39,7 +40,7 @@
         .el-check input:indeterminate::before { content: ''; width: 8px; height: 2px; border-radius: 1px; background: #fff; }
 
         .el-c-event { display: flex; align-items: center; gap: 13px; min-width: 0; }
-        .el-tile { display: grid; place-items: center; flex-shrink: 0; width: 42px; height: 42px; border-radius: 11px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1); font: 800 14px 'Syne', sans-serif; }
+        .el-tile { display: grid; place-items: center; flex-shrink: 0; width: 42px; height: 42px; border-radius: 11px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1); font: 800 12px 'Syne', sans-serif; }
         .el-row.is-archived .el-tile { filter: grayscale(1); opacity: .55; }
         .el-title { min-width: 0; }
         .el-name { display: flex; align-items: center; gap: 9px; }
@@ -55,11 +56,13 @@
         .el-c-modules span { position: relative; z-index: 1; line-height: 0; }
         .el-c-num { font-variant-numeric: tabular-nums; text-align: right; }
         .el-c-num b { font-weight: 600; }
+        .el-c-num.is-zero b { color: var(--muted); font-weight: 400; }
         .el-unit { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
         .el-pending { position: relative; z-index: 1; display: table; margin: 3px 0 0 auto; padding: 1px 7px; border-radius: 9px; background: rgba(255, 61, 0, .16); color: #ff7a52; font-size: 11px; font-weight: 700; white-space: nowrap; }
         .el-pending:hover { background: var(--red); color: #fff; }
         .el-meta { display: contents; }
-        .el-c-date { padding-left: 8px; font-size: 12.5px; }
+        .el-c-date { padding-left: 8px; }
+        .el-meta .el-c-date { font-size: 12.5px; }
         .el-ended { display: block; margin-top: 2px; color: var(--gold); font-size: 11px; font-weight: 600; }
 
         /* Row actions */
@@ -95,8 +98,8 @@
             .el-row:nth-child(2) { border-radius: 11px 11px 0 0; }
             .el-c-event { grid-area: 1 / 2; }
             .el-actions { grid-area: 1 / 3; }
-            .el-meta { grid-area: 2 / 2 / auto / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; color: var(--muted); font-size: 12px; }
-            .el-c-num, .el-c-date { display: flex; align-items: center; gap: 5px; padding: 0; font-size: inherit; }
+            .el-meta { grid-area: 2 / 2 / auto / -1; display: flex; padding-left: 55px; flex-wrap: wrap; align-items: center; gap: 4px 14px; color: var(--muted); font-size: 12px; }
+            .el-meta > div { display: flex; align-items: center; gap: 5px; padding: 0; font-size: inherit; }
             .el-c-num b { color: var(--text); }
             .el-unit { position: static; width: auto; height: auto; clip-path: none; }
             .el-pending, .el-ended { display: inline; margin: 0; }
@@ -114,6 +117,7 @@
             .el-count { min-width: 0; padding: 1px 5px; font-size: 10px; }
             .el-row { padding: 14px 12px; gap: 10px; }
             .el-tile { display: none; }
+            .el-meta { padding-left: 0; }
             .el-actions a.btn { display: none; }
             .el-row:not(.is-archived) .el-actions .btn { margin: 0; }
         }
@@ -135,9 +139,14 @@
                 selected: [],
                 toast: null,
                 toastTimer: null,
+                list: null,
 
+                /** A row's own menu has another $root, so the list keeps its element. */
+                init() {
+                    this.list = this.$el;
+                },
                 rows() {
-                    return [...this.$root.querySelectorAll('[data-event]')];
+                    return [...this.list.querySelectorAll('[data-event]')];
                 },
                 toggleAll(on) {
                     this.selected = on ? this.rows().map(row => row.dataset.event) : [];
