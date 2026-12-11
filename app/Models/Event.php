@@ -156,6 +156,7 @@ class Event extends Model
         'vidiwall_photos_per_screen' => 'integer',
         'starts_at' => 'datetime',
         'ends_at' => 'datetime',
+        'archived_at' => 'datetime',
         'vidiwall_frame_config' => 'array',
         'landing_design' => 'array',
         'landing_module_order' => 'array',
@@ -171,6 +172,60 @@ class Event extends Model
         'lottery_extra_fields' => 'array',
         'membership_extra_fields' => 'array',
     ];
+
+    /**
+     * Events the admin still works with, so not in the archive.
+     */
+    public function scopeCurrent(Builder $query): Builder
+    {
+        return $query->whereNull('archived_at');
+    }
+
+    /**
+     * Finished events the admin has put away.
+     */
+    public function scopeArchived(Builder $query): Builder
+    {
+        return $query->whereNotNull('archived_at');
+    }
+
+    /**
+     * Events guests can open: switched on and not archived.
+     */
+    public function scopeLive(Builder $query): Builder
+    {
+        return $query->current()->where('is_active', true);
+    }
+
+    public function isArchived(): bool
+    {
+        return $this->archived_at !== null;
+    }
+
+    public function isLive(): bool
+    {
+        return $this->is_active && ! $this->isArchived();
+    }
+
+    /**
+     * Puts the event away: it leaves the event list and goes offline. The
+     * active switch stays as it is, so restoring brings back the same state.
+     */
+    public function archive(): void
+    {
+        if (! $this->isArchived()) {
+            $this->forceFill(['archived_at' => now()])->save();
+            ActivityLog::record('event.archived', ['name' => $this->name], $this->id);
+        }
+    }
+
+    public function unarchive(): void
+    {
+        if ($this->isArchived()) {
+            $this->forceFill(['archived_at' => null])->save();
+            ActivityLog::record('event.restored', ['name' => $this->name], $this->id);
+        }
+    }
 
     public function fotoUploads()
     {

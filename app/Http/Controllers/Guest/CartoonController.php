@@ -328,7 +328,7 @@ class CartoonController extends Controller
 
     private function event(string $slug): Event
     {
-        return Event::where('slug', $slug)->where('is_active', true)->where('module_cartoon', true)->firstOrFail();
+        return Event::live()->where('slug', $slug)->where('module_cartoon', true)->firstOrFail();
     }
 
     /**

@@ -26,7 +26,7 @@ class FanClashController extends Controller
 
     public function status(Request $request, string $slug): JsonResponse
     {
-        $event = Event::where('slug', $slug)->where('is_active', true)->firstOrFail();
+        $event = Event::live()->where('slug', $slug)->firstOrFail();
 
         $round = $event->activeFanClashRound();
         if ($round) {
@@ -81,7 +81,7 @@ class FanClashController extends Controller
 
     public function tap(Request $request, string $slug): JsonResponse
     {
-        $event = Event::where('slug', $slug)->where('is_active', true)->firstOrFail();
+        $event = Event::live()->where('slug', $slug)->firstOrFail();
 
         $data = $request->validate([
             'session_token' => 'required|string|max:64',

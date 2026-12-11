@@ -383,7 +383,7 @@ class Cartoon extends Model
     {
         return $query->where('status', self::STATUS_PENDING)->where(fn (Builder $query) => $query
             ->where('is_test', true)
-            ->orWhereHas('event', fn (Builder $event) => $event->where('is_active', true)->where('module_cartoon', true)));
+            ->orWhereHas('event', fn (Builder $event) => $event->live()->where('module_cartoon', true)));
     }
 
     /**

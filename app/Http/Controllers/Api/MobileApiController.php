@@ -47,7 +47,7 @@ class MobileApiController extends Controller
 
     public function dashboard()
     {
-        $activeEvent = Event::where('is_active', true)->first();
+        $activeEvent = Event::live()->first();
 
         return response()->json([
             'active_event' => $activeEvent ? [

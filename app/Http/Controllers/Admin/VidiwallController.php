@@ -14,7 +14,7 @@ class VidiwallController extends Controller
 {
     public function show(string $slug)
     {
-        $event = Event::where('slug', $slug)->where('is_active', true)->firstOrFail();
+        $event = Event::live()->where('slug', $slug)->firstOrFail();
 
         return view('vidiwall.show', compact('event'));
     }

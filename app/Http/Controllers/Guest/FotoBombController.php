@@ -15,7 +15,7 @@ class FotoBombController extends Controller
 {
     public function upload(Request $request, string $slug)
     {
-        $event = Event::where('slug', $slug)->where('is_active', true)->where('module_fotobomb', true)->firstOrFail();
+        $event = Event::live()->where('slug', $slug)->where('module_fotobomb', true)->firstOrFail();
 
         $request->validate([
             'photo' => 'required_without:video|image|mimes:jpeg,png,jpg,webp|max:10240',

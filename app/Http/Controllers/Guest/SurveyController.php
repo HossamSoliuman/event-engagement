@@ -14,7 +14,7 @@ class SurveyController extends Controller
 {
     public function submit(SubmitSurveyRequest $request, string $slug): JsonResponse
     {
-        $event = Event::where('slug', $slug)->where('is_active', true)->where('module_survey', true)->firstOrFail();
+        $event = Event::live()->where('slug', $slug)->where('module_survey', true)->firstOrFail();
         $questions = $event->surveyQuestions()->get();
 
         if ($questions->isEmpty()) {

@@ -13,7 +13,7 @@ class QuizController extends Controller
 {
     public function status(Request $request, string $slug): JsonResponse
     {
-        $event = Event::where('slug', $slug)->where('is_active', true)->firstOrFail();
+        $event = Event::live()->where('slug', $slug)->firstOrFail();
         $round = $event->activeQuizRound();
 
         if (! $round) {
@@ -51,7 +51,7 @@ class QuizController extends Controller
 
     public function answer(Request $request, string $slug): JsonResponse
     {
-        $event = Event::where('slug', $slug)->where('is_active', true)->firstOrFail();
+        $event = Event::live()->where('slug', $slug)->firstOrFail();
         $round = $event->activeQuizRound();
 
         if (! $round) {
@@ -106,7 +106,7 @@ class QuizController extends Controller
 
     public function results(string $slug): JsonResponse
     {
-        $event = Event::where('slug', $slug)->where('is_active', true)->firstOrFail();
+        $event = Event::live()->where('slug', $slug)->firstOrFail();
         $round = $event->quizRounds()->where('status', 'finished')->latest()->first();
 
         if (! $round) {

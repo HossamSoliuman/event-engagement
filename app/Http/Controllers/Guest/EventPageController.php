@@ -13,7 +13,7 @@ class EventPageController extends Controller
 {
     public function index(string $slug)
     {
-        $event = Event::where('slug', $slug)->where('is_active', true)->firstOrFail();
+        $event = Event::live()->where('slug', $slug)->firstOrFail();
         $sessionToken = request()->cookie("eb_session_{$event->id}");
         $guestSession = $sessionToken
             ? EventSession::where('session_token', $sessionToken)->where('event_id', $event->id)->first()
@@ -36,7 +36,7 @@ class EventPageController extends Controller
 
     public function startSession(Request $request, string $slug)
     {
-        $event = Event::where('slug', $slug)->where('is_active', true)->firstOrFail();
+        $event = Event::live()->where('slug', $slug)->firstOrFail();
         $data = $request->validate([
             'guest_name' => 'required|string|max:100',
             'guest_phone' => 'nullable|string|max:30',

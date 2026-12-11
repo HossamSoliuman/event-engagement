@@ -14,7 +14,7 @@ class LotteryController extends Controller
 {
     public function enter(Request $request, string $slug)
     {
-        $event = Event::where('slug', $slug)->where('is_active', true)->where('module_lottery', true)->firstOrFail();
+        $event = Event::live()->where('slug', $slug)->where('module_lottery', true)->firstOrFail();
         $data = $request->validate([
             'name' => 'required|string|max:100',
             'phone' => 'required|string|max:30',

@@ -1191,7 +1191,7 @@
                 <i class="ni-icon"><i data-lucide="calendar" class="lucide-icon"></i></i> Events
             </a>
 
-            @php $activeEvent = \App\Models\Event::where('is_active',true)->first(); @endphp
+            @php $activeEvent = \App\Models\Event::live()->first(); @endphp
             @if ($activeEvent)
                 <div class="sb-label">Live: {{ Str::limit($activeEvent->name, 18) }}</div>
 

@@ -156,6 +156,7 @@ class EventController extends Controller
         $new->name = $event->name.' (Copy)';
         $new->slug = Str::slug($event->name).'-'.Str::lower(Str::random(4));
         $new->is_active = false;
+        $new->archived_at = null;
         $new->qr_code_path = null;
         $new->lottery_drawn = false;
         $new->lottery_winner_id = null;

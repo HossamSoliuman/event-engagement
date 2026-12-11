@@ -21,7 +21,7 @@ class VoteController extends Controller
      */
     public function status(string $slug): JsonResponse
     {
-        $event = Event::where('slug', $slug)->where('is_active', true)->where('module_voting', true)->firstOrFail();
+        $event = Event::live()->where('slug', $slug)->where('module_voting', true)->firstOrFail();
         $event->closeVotingWhenTimeIsUp();
         $choice = $this->choiceOf($event);
 
@@ -36,7 +36,7 @@ class VoteController extends Controller
 
     public function store(Request $request, string $slug)
     {
-        $event = Event::where('slug', $slug)->where('is_active', true)->where('module_voting', true)->firstOrFail();
+        $event = Event::live()->where('slug', $slug)->where('module_voting', true)->firstOrFail();
         $event->closeVotingWhenTimeIsUp();
         if ($event->voting_closed) {
             return response()->json(['success' => false, 'message' => 'Voting is now closed.'], 422);

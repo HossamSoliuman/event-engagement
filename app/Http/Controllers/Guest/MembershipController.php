@@ -14,7 +14,7 @@ class MembershipController extends Controller
 {
     public function signup(Request $request, string $slug)
     {
-        $event = Event::where('slug', $slug)->where('is_active', true)->where('module_membership', true)->firstOrFail();
+        $event = Event::live()->where('slug', $slug)->where('module_membership', true)->firstOrFail();
 
         $data = $request->validate([
             'name' => 'required|string|max:100',
