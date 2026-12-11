@@ -1,8 +1,8 @@
-<div class="el" x-data="eventList" x-bind:class="{ 'has-selection': selected.length }" x-on:event-list-changed.window="notify($event.detail)">
+<div class="el" x-data="eventList" x-bind:class="{ 'has-float': selected.length || toast }" x-on:event-list-changed.window="notify($event.detail)">
     <div class="el-toolbar">
         <div class="el-filters" role="group" aria-label="Events to show">
             @foreach ($filters as $key => $label)
-                <button type="button" wire:key="filter-{{ $key }}" wire:click="setFilter('{{ $key }}')" x-on:click="clear()"
+                <button type="button" wire:key="filter-{{ $key }}" x-on:click="show('{{ $key }}')" x-bind:class="{ 'is-next': tab === '{{ $key }}', 'is-left': tab && tab !== '{{ $key }}' }"
                     class="el-filter {{ $activeFilter === $key ? 'active' : '' }}" aria-pressed="{{ $activeFilter === $key ? 'true' : 'false' }}">
                     {{ $label }}
                     @isset($counts[$key])
@@ -11,9 +11,13 @@
                 </button>
             @endforeach
         </div>
+        @php $endedCount = $activeFilter === 'archived' ? 0 : $events->filter->hasEnded()->count(); @endphp
+        @if ($endedCount > 0)
+            <button type="button" class="btn btn-ghost el-select-ended" wire:key="select-ended" x-on:click="selectEnded()"><i data-lucide="list-checks" class="lucide-icon"></i> Select ended <span class="el-count">{{ $endedCount }}</span></button>
+        @endif
         <div class="search-bar el-search">
             <input type="text" class="form-control" wire:model.live.debounce.250ms="search" x-on:input="clear()" x-on:keydown.escape="$wire.set('search', '')"
-                placeholder="Search events" aria-label="Search events" autocomplete="off">
+                placeholder="Search events" aria-label="Search events" autocomplete="off" spellcheck="false">
             @if ($search !== '')
                 <button type="button" class="el-search-clear" wire:click="$set('search', '')" aria-label="Clear search"><i data-lucide="x" class="lucide-icon"></i></button>
             @endif
@@ -68,14 +72,14 @@
                     $initials = collect(preg_split('/[^\pL\pN]+/u', $event->name, -1, PREG_SPLIT_NO_EMPTY))->take(2)->map(fn ($word) => mb_strtoupper(mb_substr($word, 0, 1)))->implode('');
                 @endphp
                 <div class="el-row {{ $event->isArchived() ? 'is-archived' : '' }}" wire:key="event-{{ $event->id }}" role="group" aria-label="{{ $event->name }}"
-                    data-event="{{ $event->id }}" data-name="{{ $event->name }}" @if ($event->isLive()) data-live @endif
-                    x-bind:class="{ 'is-selected': selected.includes('{{ $event->id }}') }">
+                    data-event="{{ $event->id }}" data-name="{{ $event->name }}" @if ($event->isLive()) data-live @endif @if ($event->hasEnded()) data-ended @endif
+                    x-bind:class="{ 'is-selected': selected.includes('{{ $event->id }}'), 'is-busy': busy.includes('{{ $event->id }}') }">
                     <label class="el-check">
                         <input type="checkbox" value="{{ $event->id }}" x-model="selected" aria-label="Select {{ $event->name }}">
                     </label>
 
                     <div class="el-c-event">
-                        <span class="el-tile" style="background:{{ $tile }};color:{{ $event->readableInk($tile) }}" aria-hidden="true">{{ $initials ?: '?' }}</span>
+                        <span class="el-tile" style="--tile:{{ $tile }}" aria-hidden="true">{{ $initials ?: '?' }}</span>
                         <div class="el-title">
                             <div class="el-name">
                                 <a href="{{ route('admin.events.show', $event) }}" title="{{ $event->name }}">{{ $event->name }}</a>
@@ -129,7 +133,7 @@
                         @endif
                         <button type="button" class="el-icon-btn" x-ref="button" x-on:click="toggle()" title="More" aria-label="More for {{ $event->name }}" x-bind:aria-expanded="open"><i data-lucide="ellipsis-vertical" class="lucide-icon"></i></button>
 
-                        <div class="el-menu" x-ref="menu" x-show="open" x-cloak x-transition.opacity.duration.120ms x-bind:class="{ 'is-up': up }">
+                        <div class="el-menu" x-ref="menu" x-show="open" x-cloak x-on:click="open = false" x-transition.opacity.duration.120ms x-bind:class="{ 'is-up': up }">
                             @if ($event->isArchived())
                                 <a href="{{ route('admin.events.show', $event) }}"><i data-lucide="layout-dashboard" class="lucide-icon"></i> Manage</a>
                             @else
@@ -145,7 +149,7 @@
                                 @csrf
                                 <button><i data-lucide="copy" class="lucide-icon"></i> Copy</button>
                             </form>
-                            <form method="POST" action="{{ route('admin.events.destroy', $event) }}" class="el-menu-danger" x-on:submit="open = false"
+                            <form method="POST" action="{{ route('admin.events.destroy', $event) }}" class="el-menu-danger"
                                 data-confirm="Delete “{{ $event->name }}”?" data-confirm-message="Its uploads, entries, votes and files are deleted too. This cannot be undone." data-confirm-button="Delete" data-confirm-danger>
                                 @csrf
                                 @method('DELETE')
@@ -168,7 +172,7 @@
         </div>
         <div class="el-bar" x-show="toast" x-cloak x-transition.opacity.duration.150ms role="status">
             <span class="truncate" x-text="toast?.message"></span>
-            <button type="button" class="btn btn-secondary btn-sm" x-on:click="undo()"><i data-lucide="undo-2" class="lucide-icon"></i> Undo</button>
+            <button type="button" class="btn btn-secondary btn-sm" x-show="toast?.undo" x-on:click="undo()"><i data-lucide="undo-2" class="lucide-icon"></i> Undo</button>
         </div>
     </div>
 </div>

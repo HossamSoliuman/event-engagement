@@ -8,25 +8,27 @@
 @push('styles')
     <style>
         [x-cloak] { display: none !important; }
+        html { scrollbar-gutter: stable; }
 
         /* Toolbar */
         .el-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
         .el-filters { display: flex; gap: 4px; padding: 5px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; }
         .el-filter { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 34px; padding: 0 15px; border: none; border-radius: 8px; background: none; color: var(--muted); font: 600 13px 'DM Sans', sans-serif; white-space: nowrap; cursor: pointer; transition: color .15s, background .15s; }
         .el-filter:hover { color: var(--text); background: rgba(255, 255, 255, .04); }
-        .el-filter.active { color: #fff; background: var(--red); }
+        .el-filter.active:not(.is-left), .el-filter.is-next { color: #fff; background: var(--red); }
         .el-count { min-width: 20px; padding: 1px 6px; border-radius: 10px; background: rgba(255, 255, 255, .08); font-size: 11px; font-variant-numeric: tabular-nums; text-align: center; }
-        .el-filter.active .el-count { background: rgba(255, 255, 255, .22); }
+        .el-filter.active:not(.is-left) .el-count, .el-filter.is-next .el-count { background: rgba(255, 255, 255, .22); }
+        .el-select-ended { margin-left: auto; height: 46px; padding: 0 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--card); }
         .el-search { width: 300px; }
-        .el-search .form-control { height: 44px; padding-right: 40px; border-radius: 12px; background: var(--card); }
-        .el-search-clear { position: absolute; right: 8px; top: 8px; display: grid; place-items: center; width: 28px; height: 28px; border: none; border-radius: 7px; background: none; color: var(--muted); cursor: pointer; }
+        .el-search .form-control { height: 46px; padding-right: 40px; border-radius: 12px; background: var(--card); }
+        .el-search-clear { position: absolute; right: 9px; top: 9px; display: grid; place-items: center; width: 28px; height: 28px; border: none; border-radius: 7px; background: none; color: var(--muted); cursor: pointer; }
         .el-search-clear:hover { color: var(--text); background: rgba(255, 255, 255, .06); }
 
         /* List */
-        .el.has-selection { padding-bottom: 72px; }
+        .el.has-float { padding-bottom: 72px; }
         .el-list { transition: opacity .15s; }
         .el-list.is-loading { opacity: .5; }
-        .el-row { position: relative; display: grid; grid-template-columns: 18px minmax(0, 1fr) 150px 62px 56px 56px 148px 170px; align-items: center; gap: 16px; min-height: 68px; padding: 10px 18px; border-bottom: 1px solid rgba(255, 255, 255, .05); transition: background .15s; }
+        .el-row { position: relative; display: grid; grid-template-columns: 18px minmax(0, 1fr) 190px 62px 56px 56px 148px 170px; align-items: center; gap: 16px; min-height: 68px; padding: 10px 18px; border-bottom: 1px solid rgba(255, 255, 255, .05); transition: background .15s; }
         .el-row:last-child { border-bottom: none; border-radius: 0 0 11px 11px; }
         .el-row:not(.el-head):hover { background: rgba(255, 255, 255, .025); }
         .el-row.is-selected, .el-row.is-selected:hover { background: rgba(255, 61, 0, .07); }
@@ -40,7 +42,7 @@
         .el-check input:indeterminate::before { content: ''; width: 8px; height: 2px; border-radius: 1px; background: #fff; }
 
         .el-c-event { display: flex; align-items: center; gap: 13px; min-width: 0; }
-        .el-tile { display: grid; place-items: center; flex-shrink: 0; width: 42px; height: 42px; border-radius: 11px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1); font: 800 12px 'Syne', sans-serif; }
+        .el-tile { display: grid; place-items: center; flex-shrink: 0; width: 42px; height: 42px; border-radius: 11px; background: color-mix(in srgb, var(--tile) 20%, var(--card2)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tile) 35%, transparent); color: color-mix(in srgb, var(--tile) 50%, #fff); font: 800 12px 'Syne', sans-serif; }
         .el-row.is-archived .el-tile { filter: grayscale(1); opacity: .55; }
         .el-title { min-width: 0; }
         .el-name { display: flex; align-items: center; gap: 9px; }
@@ -51,7 +53,8 @@
         .el-name .badge { flex-shrink: 0; }
         .el-slug { margin-top: 2px; overflow: hidden; color: var(--muted); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
 
-        .el-c-modules { display: flex; flex-wrap: wrap; gap: 6px 10px; color: #9a9ac0; }
+        .el-row.is-busy { opacity: .35; pointer-events: none; }
+        .el-c-modules { display: flex; flex-wrap: wrap; gap: 6px 8px; color: #9a9ac0; }
         .el-head .el-c-modules { color: inherit; }
         .el-c-modules span { position: relative; z-index: 1; line-height: 0; }
         .el-c-num { font-variant-numeric: tabular-nums; text-align: right; }
@@ -88,7 +91,7 @@
         .el-bar { display: flex; align-items: center; gap: 12px; max-width: 100%; padding: 9px 10px 9px 18px; border: 1px solid #34345a; border-radius: 14px; background: var(--card2); box-shadow: 0 18px 50px rgba(0, 0, 0, .55); font-size: 13.5px; pointer-events: auto; }
         .el-bar .btn { flex-shrink: 0; }
 
-        @media (max-width: 1320px) {
+        @media (max-width: 1360px) {
             .el-row { grid-template-columns: 18px minmax(0, 1fr) 62px 56px 56px 148px 170px; }
             .el-c-modules { display: none; }
         }
@@ -105,8 +108,10 @@
             .el-pending, .el-ended { display: inline; margin: 0; }
         }
         @media (max-width: 900px) {
-            .el-toolbar { flex-direction: column-reverse; align-items: stretch; }
-            .el-search { width: auto; }
+            .el-toolbar { flex-wrap: wrap; gap: 10px; }
+            .el-search { flex: 1; width: auto; min-width: 0; }
+            .el-select-ended { order: 1; margin: 0; }
+            .el-filters { order: 2; width: 100%; }
             .el-filter { flex: 1; }
         }
         @media (max-width: 768px) {
@@ -137,8 +142,11 @@
         document.addEventListener('alpine:init', () => {
             Alpine.data('eventList', () => ({
                 selected: [],
+                busy: [],
+                tab: null,
                 toast: null,
                 toastTimer: null,
+                undoing: false,
                 list: null,
 
                 /** A row's own menu has another $root, so the list keeps its element. */
@@ -151,8 +159,23 @@
                 toggleAll(on) {
                     this.selected = on ? this.rows().map(row => row.dataset.event) : [];
                 },
+                selectEnded() {
+                    this.selected = this.rows().filter(row => 'ended' in row.dataset).map(row => row.dataset.event);
+                },
                 clear() {
                     this.selected = [];
+                },
+                show(tab) {
+                    this.clear();
+                    this.tab = tab;
+                    this.$wire.setFilter(tab).finally(() => { this.tab = null; });
+                },
+
+                /** The rows fade at once, before the server answers. */
+                move(action, ids) {
+                    this.clear();
+                    this.busy = ids;
+                    this.$wire[action](ids).finally(() => { this.busy = []; });
                 },
 
                 /** Archiving takes an active event offline, so that asks first; anything else just happens and can be undone. */
@@ -164,31 +187,30 @@
                     if (live > 0) {
                         const one = rows.length === 1;
                         const confirmed = await appConfirm(one ? `Archive “${rows[0].dataset.name}”?` : `Archive ${rows.length} events?`, {
-                            message: (one ? 'This event is active.' : `${live} of them ${live === 1 ? 'is' : 'are'} active.`)
-                                + ' Guest pages and vidiwalls go offline. Nothing is deleted, and you can restore at any time.',
+                            message: (one ? 'This event is active. Its guest page and vidiwall go offline.' : `${live} of them ${live === 1 ? 'is' : 'are'} active. Their guest pages and vidiwalls go offline.`)
+                                + ' Nothing is deleted, and you can restore at any time.',
                             confirmLabel: 'Archive',
                         });
                         if (!confirmed) return;
                     }
 
-                    this.clear();
-                    this.$wire.archive(ids);
+                    this.move('archive', ids);
                 },
                 restore(ids) {
-                    ids = [...ids];
-                    this.clear();
-                    this.$wire.restore(ids);
+                    this.move('restore', [...ids]);
                 },
 
                 notify(detail) {
                     clearTimeout(this.toastTimer);
-                    this.toast = detail;
+                    this.toast = { ...detail, undo: this.undoing ? null : detail.undo };
+                    this.undoing = false;
                     this.toastTimer = setTimeout(() => { this.toast = null; }, 8000);
                 },
                 undo() {
                     const { ids, undo } = this.toast;
                     this.toast = null;
-                    this.$wire[undo](ids);
+                    this.undoing = true;
+                    this.move(undo, ids);
                 },
             }));
 
@@ -197,8 +219,13 @@
                 up: false,
 
                 toggle() {
-                    this.up = window.innerHeight - this.$refs.button.getBoundingClientRect().bottom < 330;
                     this.open = !this.open;
+                    this.up = false;
+                    if (this.open) {
+                        this.$nextTick(() => {
+                            this.up = this.$refs.menu.getBoundingClientRect().bottom > window.innerHeight - 8;
+                        });
+                    }
                 },
                 close() {
                     if (this.open) {

@@ -6,6 +6,7 @@ use App\Models\Event;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 
@@ -66,7 +67,7 @@ class EventList extends Component
     public function archive(array $ids): void
     {
         $events = Event::query()->current()->whereKey($ids)->get();
-        $events->each(fn (Event $event) => $event->archive());
+        DB::transaction(fn () => $events->each(fn (Event $event) => $event->archive()));
 
         $this->announce($events, 'archived', 'restore');
     }
@@ -77,7 +78,7 @@ class EventList extends Component
     public function restore(array $ids): void
     {
         $events = Event::query()->archived()->whereKey($ids)->get();
-        $events->each(fn (Event $event) => $event->unarchive());
+        DB::transaction(fn () => $events->each(fn (Event $event) => $event->unarchive()));
 
         $this->announce($events, 'restored', 'archive');
     }
