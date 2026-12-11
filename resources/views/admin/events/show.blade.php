@@ -16,8 +16,8 @@
             @if ($event->isLive()) data-confirm="Archive “{{ $event->name }}”?" data-confirm-message="This event is active. Its guest page and vidiwall go offline. Nothing is deleted, and you can restore at any time." data-confirm-button="Archive" @endif>
             @csrf <button class="btn btn-outline btn-sm"><i data-lucide="archive" class="lucide-icon"></i> Archive</button>
         </form>
+        <a href="{{ route('vidiwall.show', $event->slug) }}" target="_blank" class="btn btn-gold btn-sm">Vidiwall</a>
     @endunless
-    <a href="{{ route('vidiwall.show', $event->slug) }}" target="_blank" class="btn btn-gold btn-sm">Vidiwall</a>
 @endsection
 
 @section('content')
@@ -84,12 +84,14 @@
                     <div
                         style="background:var(--dark);border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-size:12px;font-family:monospace;margin-bottom:12px;word-break:break-all">
                         {{ url('/screen/' . $event->slug) }}</div>
+                    @unless ($event->isArchived())
                     <div style="display:flex;gap:7px;flex-wrap:wrap">
                         <a href="{{ route('event.landing', $event->slug) }}" target="_blank"
                             class="btn btn-outline btn-sm"><i data-lucide="smartphone" class="lucide-icon"></i> Guest Page <i data-lucide="arrow-up-right" class="lucide-icon"></i></a>
                         <a href="{{ route('vidiwall.show', $event->slug) }}" target="_blank" class="btn btn-gold btn-sm"><i data-lucide="monitor-play" class="lucide-icon"></i>
                             Open Vidiwall <i data-lucide="arrow-up-right" class="lucide-icon"></i></a>
                     </div>
+                    @endunless
                 </div>
             </div>
         </div>
