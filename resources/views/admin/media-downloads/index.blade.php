@@ -68,7 +68,9 @@
                     <i data-lucide="calendar" class="lucide-icon"></i>
                     <select name="event_id" id="event_id" class="form-control">
                         <option value="">Full platform — all events</option>
-                        @foreach($events as $event)
+                        @foreach($events->groupBy(fn ($event) => $event->isArchived() ? 'Archived' : 'Events')->sortKeysDesc() as $groupLabel => $groupEvents)
+                        <optgroup label="{{ $groupLabel }}">
+                        @foreach($groupEvents as $event)
                             <option
                                 value="{{ $event->id }}"
                                 data-total="{{ $event->uploads_count }}"
@@ -79,6 +81,8 @@
                             >
                                 {{ $event->name }} — {{ number_format($event->uploads_count) }} uploads
                             </option>
+                        @endforeach
+                        </optgroup>
                         @endforeach
                     </select>
                 </div>

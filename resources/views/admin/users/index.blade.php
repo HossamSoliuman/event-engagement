@@ -11,7 +11,7 @@
 @php
     $moderators = $users->filter(fn($u) => $u->role === 'moderator');
     $admins     = $users->filter(fn($u) => in_array($u->role, ['admin','superadmin']));
-    $events     = \App\Models\Event::withCount('moderators')->latest()->get();
+    $events     = \App\Models\Event::current()->withCount('moderators')->latest()->get();
 @endphp
 
 <div class="grid-2" style="gap:16px;align-items:start;margin-bottom:20px">
