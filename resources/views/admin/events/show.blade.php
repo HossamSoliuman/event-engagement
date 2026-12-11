@@ -11,10 +11,25 @@
         @csrf <button class="btn btn-outline btn-sm"><i data-lucide="rotate-cw" class="lucide-icon"></i> QR</button>
     </form>
     <a href="{{ route('admin.events.moderators', $event) }}" class="btn btn-outline btn-sm">Moderators</a>
+    @unless ($event->isArchived())
+        <form method="POST" action="{{ route('admin.events.archive', $event) }}" style="display:inline"
+            @if ($event->isLive()) data-confirm="Archive “{{ $event->name }}”?" data-confirm-message="This event is active. Its guest page and vidiwall go offline. Nothing is deleted, and you can restore at any time." data-confirm-button="Archive" @endif>
+            @csrf <button class="btn btn-outline btn-sm"><i data-lucide="archive" class="lucide-icon"></i> Archive</button>
+        </form>
+    @endunless
     <a href="{{ route('vidiwall.show', $event->slug) }}" target="_blank" class="btn btn-gold btn-sm">Vidiwall</a>
 @endsection
 
 @section('content')
+    @if ($event->isArchived())
+        <div class="alert alert-info" style="flex-wrap:wrap">
+            <i data-lucide="archive" class="lucide-icon"></i>
+            <span style="flex:1;min-width:200px">This event is archived, so guests cannot open it.</span>
+            <form method="POST" action="{{ route('admin.events.restore', $event) }}">
+                @csrf <button class="btn btn-secondary btn-sm"><i data-lucide="archive-restore" class="lucide-icon"></i> Restore</button>
+            </form>
+        </div>
+    @endif
 
     
     <div class="stats-grid" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr))">
@@ -105,7 +120,7 @@
                         <div class="text-muted text-xs">Guests can access the event page</div>
                     </div>
                     <span
-                        class="badge {{ $event->is_active ? 'badge-active' : 'badge-inactive' }}">{{ $event->is_active ? 'Active' : 'Inactive' }}</span>
+                        class="badge {{ $event->isLive() ? 'badge-active' : 'badge-inactive' }}">{{ $event->isArchived() ? 'Archived' : ($event->is_active ? 'Active' : 'Inactive') }}</span>
                 </div>
             </div>
         </div>
