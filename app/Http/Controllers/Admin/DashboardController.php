@@ -16,7 +16,7 @@ class DashboardController extends Controller
 {
     public function index()
     {
-        $events = Event::withCount([
+        $events = Event::current()->withCount([
             'fotoUploads',
             'archivedFotoUploads',
             'lotteryEntries',
@@ -24,9 +24,10 @@ class DashboardController extends Controller
             'memberships',
             'fotoUploads as pending_fotos_count' => fn ($q) => $q->where('status', 'pending'),
             'fotoUploads as approved_fotos_count' => fn ($q) => $q->where('status', 'approved'),
-        ])->latest()->get();
+        ])->latest()->limit(10)->get();
 
-        $activeEvent = $events->where('is_active', true)->first();
+        $activeEvent = Event::live()->latest()->first();
+        $eventCounts = ['all' => Event::current()->count(), 'active' => Event::live()->count()];
         $pendingFotos = FotoUpload::where('status', 'pending')->count();
 
         // Global stats
@@ -52,6 +53,7 @@ class DashboardController extends Controller
         return view('admin.dashboard', compact(
             'events',
             'activeEvent',
+            'eventCounts',
             'pendingFotos',
             'totalStats',
             'recentActivity',

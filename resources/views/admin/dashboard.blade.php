@@ -68,8 +68,8 @@
     </div>
     <div class="stat-card">
         <div class="stat-label">Events</div>
-        <div class="stat-value">{{ $events->count() }}</div>
-        <div class="stat-change">{{ $events->where('is_active',true)->count() }} active</div>
+        <div class="stat-value">{{ $eventCounts['all'] }}</div>
+        <div class="stat-change">{{ $eventCounts['active'] }} active</div>
     </div>
 </div>
 
@@ -78,8 +78,11 @@
 
 <div class="card">
     <div class="card-header">
-        <h3>All Events</h3>
-        <a href="{{ route('admin.events.create') }}" class="btn btn-primary btn-sm">+ New</a>
+        <h3>Latest Events</h3>
+        <div style="display:flex;gap:6px">
+            <a href="{{ route('admin.events.index') }}" class="btn btn-ghost btn-sm">View all</a>
+            <a href="{{ route('admin.events.create') }}" class="btn btn-primary btn-sm">+ New</a>
+        </div>
     </div>
     <div style="overflow:hidden;border-radius:0 0 12px 12px">
     @forelse($events as $event)
@@ -144,6 +147,8 @@
             'admin.login'          => '<i data-lucide="key" class="lucide-icon"></i>',
             'event.created'        => '<i data-lucide="calendar" class="lucide-icon"></i>',
             'event.updated'        => '<i data-lucide="edit-3" class="lucide-icon"></i>',
+            'event.archived'       => '<i data-lucide="archive" class="lucide-icon"></i>',
+            'event.restored'       => '<i data-lucide="archive-restore" class="lucide-icon"></i>',
             'event.copied'         => '<i data-lucide="copy" class="lucide-icon"></i>',
         ];
         $icon = $icons[$log->action] ?? '·';
