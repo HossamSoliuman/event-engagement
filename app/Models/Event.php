@@ -207,6 +207,32 @@ class Event extends Model
         return $this->is_active && ! $this->isArchived();
     }
 
+    public function hasEnded(): bool
+    {
+        return (bool) $this->ends_at?->isPast();
+    }
+
+    /**
+     * The day or days the event runs, such as "21 – 22 Nov 2026", or null when it has no dates.
+     */
+    public function dateRange(): ?string
+    {
+        $start = $this->starts_at ?? $this->ends_at;
+        $end = $this->ends_at ?? $this->starts_at;
+
+        if ($start === null || $start->isSameDay($end)) {
+            return $start?->format('j M Y');
+        }
+
+        $startFormat = match (true) {
+            $start->isSameMonth($end) => 'j',
+            $start->isSameYear($end) => 'j M',
+            default => 'j M Y',
+        };
+
+        return $start->format($startFormat).' – '.$end->format('j M Y');
+    }
+
     /**
      * Puts the event away: it leaves the event list and goes offline. The
      * active switch stays as it is, so restoring brings back the same state.

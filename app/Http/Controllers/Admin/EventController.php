@@ -7,6 +7,7 @@ use App\Models\ActivityLog;
 use App\Models\Event;
 use App\Models\SiteSetting;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -24,9 +25,7 @@ class EventController extends Controller
 
     public function index()
     {
-        $events = Event::withCount(['fotoUploads', 'archivedFotoUploads', 'lotteryEntries', 'votes', 'memberships'])->latest()->paginate(15);
-
-        return view('admin.events.index', compact('events'));
+        return view('admin.events.index');
     }
 
     public function create()
@@ -111,7 +110,24 @@ class EventController extends Controller
         return redirect()->route('admin.events.edit', $event)->withFragment($tab)->with('success', 'Event updated!');
     }
 
-    public function destroy(Event $event)
+    /**
+     * Puts a finished event in the archive, which also takes it offline.
+     */
+    public function archive(Event $event): RedirectResponse
+    {
+        $event->archive();
+
+        return redirect()->route('admin.events.index')->with('success', 'Event archived.');
+    }
+
+    public function restore(Event $event): RedirectResponse
+    {
+        $event->unarchive();
+
+        return redirect()->route('admin.events.show', $event)->with('success', 'Event restored.');
+    }
+
+    public function destroy(Request $request, Event $event)
     {
         $event->deleteMedia();
 
@@ -129,7 +145,9 @@ class EventController extends Controller
 
         ActivityLog::record('event.deleted', ['name' => $name]);
 
-        return redirect()->route('admin.events.index')->with('success', 'Event deleted.');
+        $show = $request->input('show') === 'archived' ? ['show' => 'archived'] : [];
+
+        return redirect()->route('admin.events.index', $show)->with('success', 'Event deleted.');
     }
 
     public function generateQr(Event $event)

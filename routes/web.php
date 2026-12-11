@@ -93,6 +93,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('events/{event}/generate-qr', [EventController::class, 'generateQr'])->name('events.generate-qr');
         Route::post('events/{event}/toggle-module', [EventController::class, 'toggleModule'])->name('events.toggle-module');
         Route::post('events/{event}/duplicate', [EventController::class, 'duplicate'])->name('events.duplicate');
+        Route::post('events/{event}/archive', [EventController::class, 'archive'])->name('events.archive');
+        Route::post('events/{event}/restore', [EventController::class, 'restore'])->name('events.restore');
         Route::get('events/{event}/preview', [EventController::class, 'preview'])->name('events.preview');
         Route::get('events/{event}/fotos', [FotoModerationController::class, 'index'])->name('fotos.index');
         Route::get('events/{event}/fotos/status', [FotoModerationController::class, 'status'])->name('fotos.status');
